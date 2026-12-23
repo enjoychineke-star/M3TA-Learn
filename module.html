@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>M3taLearn</title>
+  <meta name="description" content="This M3taLearn section is on its way. Meanwhile, your dashboard and AI Tutor are ready.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="module.css">
+</head>
+<body class="is-booting">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" tabindex="-1" aria-labelledby="module-title">
+        <section class="card soon" aria-labelledby="module-title">
+          <div class="soon__icon" id="module-icon" aria-hidden="true"></div>
+          <p class="soon__tag">Coming in a later module</p>
+          <h1 id="module-title" tabindex="-1">M3taLearn</h1>
+          <p class="soon__summary" id="module-summary"></p>
+          <ul class="soon__list" id="module-points"></ul>
+          <div class="soon__actions">
+            <a class="btn btn--primary" id="to-ask" href="tutor.html">
+              <span class="btn__label" id="to-ask-label">Ask the AI Tutor</span>
+            </a>
+            <a class="btn btn--secondary" id="to-dashboard" href="dashboard.html">
+              <span class="btn__label">Back to dashboard</span>
+            </a>
+            <a class="btn btn--ghost" id="to-tutor" href="tutor.html">
+              <span class="btn__label">Ask the AI Tutor</span>
+            </a>
+            <a class="btn btn--ghost" id="to-tour" href="index.html#/onboarding" hidden>
+              <span class="btn__label">Replay welcome tour</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="module.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quizzes · M3taLearn</title>
+  <meta name="description" content="Short adaptive quizzes. When you finish, AI updates your confidence automatically from how you actually did.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="math.css">
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, check, close, refresh, alerts) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.800 6.400 20l1.300-6.200L3 9.500l6.300-.7L12 3Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="quiz" tabindex="-1" aria-labelledby="quiz-title">
+
+        <div class="quiz__head">
+          <div class="quiz__title">
+            <h1 id="quiz-title" tabindex="-1">Quizzes</h1>
+            <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Adaptive · Powered by AI</span>
+          </div>
+          <p class="quiz__sub" id="quiz-sub">Short quizzes that adapt to you. When you finish, AI updates your confidence automatically.</p>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading" aria-hidden="true">
+          <div class="skeleton skeleton--bar"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <!-- Error -->
+        <div class="notice" id="error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="error-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+        </div>
+
+        <!-- Hub: pick a topic -->
+        <form class="qcard hub" id="hub" hidden novalidate aria-labelledby="hub-title">
+          <div class="hub__grid">
+            <fieldset class="hub__topics">
+              <legend id="hub-title">Choose a topic</legend>
+              <div class="topics" id="topics"></div>
+            </fieldset>
+
+            <aside class="conf" aria-labelledby="conf-title">
+              <h2 id="conf-title">Your confidence</h2>
+              <p class="conf__value"><span id="conf-now">0</span><small>%</small></p>
+              <div class="meter" aria-hidden="true"><span id="conf-meter"></span></div>
+              <p class="conf__note" id="conf-delta"></p>
+              <p class="conf__lock"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Set by your answers, not by you. There is no slider: it changes automatically after every quiz.</span></p>
+            </aside>
+          </div>
+          <div class="hub__actions">
+            <button type="submit" class="btn btn--primary" id="start">
+              <span class="btn__label" id="start-label">Start 5-question quiz</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+            <p class="hub__hint">Questions get harder when you answer correctly and easier when you don't. Leaving the page ends the quiz and changes nothing.</p>
+          </div>
+        </form>
+
+        <!-- A question -->
+        <form class="qcard ask" id="ask" hidden novalidate aria-labelledby="ask-title">
+          <header class="ask__head">
+            <h2 id="ask-title" tabindex="-1">Question 1 of 5</h2>
+            <span class="level" id="ask-level">Medium</span>
+          </header>
+          <div class="progress" aria-hidden="true"><span id="ask-progress"></span></div>
+          <p class="ask__topic" id="ask-topic"></p>
+          <div class="ask__prompt" id="ask-prompt"></div>
+
+          <fieldset class="options" id="options">
+            <legend class="sr-only">Choose one answer</legend>
+          </fieldset>
+
+          <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="ask__actions">
+            <button type="submit" class="btn btn--primary" id="check" disabled>
+              <span class="btn__label">Check answer</span>
+            </button>
+            <button type="button" class="btn btn--primary" id="next" hidden>
+              <span class="btn__label" id="next-label">Next question</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+            <span class="ask__keys" aria-hidden="true">Press 1–4 to choose</span>
+          </div>
+        </form>
+
+        <!-- Results -->
+        <section class="results" id="results" hidden aria-labelledby="results-title">
+          <div class="qcard score">
+            <div>
+              <p class="score__topic" id="results-topic"></p>
+              <h2 id="results-title" tabindex="-1">You scored 0 of 5</h2>
+            </div>
+            <p class="score__big" aria-hidden="true"><span id="score-right">0</span><small>/<span id="score-total">5</span></small></p>
+          </div>
+
+          <div class="qcard evo" aria-labelledby="evo-title">
+            <header class="evo__head">
+              <h2 id="evo-title">Your confidence, updated automatically</h2>
+              <span class="pill" id="evo-delta"></span>
+            </header>
+            <div class="evo__numbers" aria-live="polite">
+              <p class="evo__before"><span class="evo__label">Before</span><strong id="evo-before">0%</strong></p>
+              <svg class="ico evo__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <p class="evo__after"><span class="evo__label">Now</span><strong id="evo-after">0%</strong></p>
+            </div>
+            <div class="track" aria-hidden="true"><span class="track__before" id="track-before"></span><span class="track__after" id="track-after"></span></div>
+            <h3 class="evo__why">Why it changed</h3>
+            <ul class="why" id="evo-reasons"></ul>
+          </div>
+
+          <div class="qcard review" aria-labelledby="review-title">
+            <h2 id="review-title">Review your answers</h2>
+            <div class="review__list" id="review"></div>
+          </div>
+
+          <div class="results__actions">
+            <button type="button" class="btn btn--primary" id="again">
+              <svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <span class="btn__label">Take another quiz</span>
+            </button>
+            <a class="btn btn--secondary" id="to-dashboard" href="dashboard.html"><span class="btn__label">See your dashboard</span></a>
+            <a class="btn btn--ghost" id="to-tutor" href="tutor.html" hidden><span class="btn__label" id="to-tutor-label">Ask the AI Tutor</span></a>
+            <a class="btn btn--ghost" id="to-planner" href="planner.html"><span class="btn__label">Re-plan my week</span></a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to run quizzes. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <script src="math.js" defer></script>
+  <!-- Demo-only quiz bank and evaluator. Delete this line when config.js has useMock:false. -->
+  <script src="evaluation-mock.js" defer></script>
+  <script src="quiz.js" defer></script>
+</body>
+</html>

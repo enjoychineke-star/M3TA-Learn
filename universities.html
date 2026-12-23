@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>University &amp; Campus Portal · M3taLearn</title>
+  <meta name="description" content="Manage university faculties, academic departments, NUC accreditation analytics, faculty courseware repositories, and LTI 1.3 LMS integration.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="universities.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="uni-view" tabindex="-1">
+        <div class="uni-head">
+          <div>
+            <span class="powered">Phase 6 · Higher-Ed &amp; Campus</span>
+            <h1 id="uni-title">University Campus Portal</h1>
+            <p class="uni-sub">Academic department partitioning, NUC accreditation readiness, faculty courseware archives, and LTI 1.3 LMS synchronization.</p>
+          </div>
+          <div class="uni-selector">
+            <label for="uni-id-input">Institution ID</label>
+            <input id="uni-id-input" type="text" value="11111111-2222-3333-4444-555555555555" aria-label="University Institution UUID">
+            <button type="button" class="btn btn--secondary btn--sm" id="btn-load-uni">Load Campus</button>
+          </div>
+        </div>
+
+        <div id="uni-notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <div class="tabs" role="tablist" aria-label="University sections">
+          <button type="button" role="tab" class="tab" aria-selected="true" data-tab="structure">Faculties &amp; Departments</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-tab="accreditation">Accreditation Analytics</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-tab="courseware">Courseware Repositories</button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-tab="lti">LTI 1.3 LMS Interop</button>
+        </div>
+
+        <!-- Tab 1: Faculties & Departments -->
+        <section class="panel" id="panel-structure" role="tabpanel">
+          <div class="grid2">
+            <form class="acard form-card" id="form-faculty">
+              <h2>Add Academic Faculty</h2>
+              <div class="field"><label for="fac-name">Faculty Name</label><input id="fac-name" required placeholder="Faculty of Science"></div>
+              <div class="field"><label for="fac-code">Code</label><input id="fac-code" required placeholder="SCI"></div>
+              <div class="field"><label for="fac-dean">Dean Name</label><input id="fac-dean" placeholder="Prof. Adebayo"></div>
+              <button type="submit" class="btn btn--primary btn--sm">Create Faculty</button>
+            </form>
+
+            <form class="acard form-card" id="form-department">
+              <h2>Add Department</h2>
+              <div class="field"><label for="dept-faculty">Faculty</label><select id="dept-faculty" required></select></div>
+              <div class="field"><label for="dept-name">Department Name</label><input id="dept-name" required placeholder="Computer Science"></div>
+              <div class="field"><label for="dept-code">Code</label><input id="dept-code" required placeholder="CSC"></div>
+              <div class="field"><label for="dept-levels">Level Range</label><input id="dept-levels" value="100L-400L"></div>
+              <button type="submit" class="btn btn--primary btn--sm">Create Department</button>
+            </form>
+          </div>
+
+          <form class="acard form-card form-inline" id="form-enroll">
+            <h2>Enroll Student / Lecturer / HOD</h2>
+            <div class="enroll-row">
+              <div class="field"><label for="enr-dept">Department</label><select id="enr-dept" required></select></div>
+              <div class="field"><label for="enr-email">Email</label><input id="enr-email" type="email" required placeholder="tunde@unilag.edu.ng"></div>
+              <div class="field"><label for="enr-name">Full Name</label><input id="enr-name" placeholder="Tunde Bakare"></div>
+              <div class="field"><label for="enr-role">Role</label><select id="enr-role"><option value="student">Student</option><option value="lecturer">Lecturer</option><option value="hod">HOD</option></select></div>
+              <div class="field"><label for="enr-level">Level</label><input id="enr-level" value="300L"></div>
+              <div class="field"><label for="enr-matric">Matric No.</label><input id="enr-matric" placeholder="2024/CSC/042"></div>
+            </div>
+            <button type="submit" class="btn btn--primary btn--sm">Enroll Member</button>
+          </form>
+
+          <div class="grid2">
+            <section class="acard"><h2>Faculties</h2><ul class="item-list" id="list-faculties"></ul></section>
+            <section class="acard"><h2>Departments</h2><ul class="item-list" id="list-departments"></ul></section>
+          </div>
+        </section>
+
+        <!-- Tab 2: Accreditation Analytics -->
+        <section class="panel" id="panel-accreditation" role="tabpanel" hidden>
+          <section class="acard">
+            <div class="acard__head">
+              <div><h2>Institutional Accreditation Readiness</h2><p class="uni-sub" id="acc-uni-name">—</p></div>
+              <span class="status-pill" id="acc-status-pill">—</span>
+            </div>
+            <div class="acc-kpis" id="acc-kpis"></div>
+            <div class="table-wrap">
+              <table class="uni-table">
+                <thead><tr><th>Code</th><th>Department</th><th>Faculty</th><th>Students</th><th>Staff (Ratio)</th><th>Avg Score</th><th>Credit Pass</th><th>Status</th></tr></thead>
+                <tbody id="acc-tbody"></tbody>
+              </table>
+            </div>
+            <h3 class="subhead">Governance Recommendations</h3>
+            <ul class="rec-list" id="acc-recs"></ul>
+          </section>
+        </section>
+
+        <!-- Tab 3: Faculty Courseware Repositories -->
+        <section class="panel" id="panel-courseware" role="tabpanel" hidden>
+          <div class="grid2">
+            <form class="acard form-card" id="form-repo">
+              <h2>Create Courseware Repository</h2>
+              <div class="field"><label for="repo-code">Course Code</label><input id="repo-code" required placeholder="CSC 301"></div>
+              <div class="field"><label for="repo-title">Course Title</label><input id="repo-title" required placeholder="Data Structures &amp; Algorithms"></div>
+              <div class="field"><label for="repo-level">Level</label><input id="repo-level" value="300L"></div>
+              <div class="field"><label for="repo-desc">Description</label><input id="repo-desc" placeholder="Asymptotic analysis, trees &amp; graphs"></div>
+              <button type="submit" class="btn btn--primary btn--sm">Create Repository</button>
+            </form>
+
+            <form class="acard form-card" id="form-resource">
+              <h2>Publish Lecture Note / Past Exam</h2>
+              <div class="field"><label for="res-repo">Repository</label><select id="res-repo" required></select></div>
+              <div class="field"><label for="res-type">Type</label><select id="res-type"><option value="lecture_note">Lecture Note</option><option value="past_exam">Past Exam Archive</option><option value="research_paper">Research Paper</option><option value="problem_set">Problem Set</option></select></div>
+              <div class="field"><label for="res-title">Title</label><input id="res-title" required placeholder="Lecture 01: Dijkstra &amp; Bellman-Ford"></div>
+              <div class="field"><label for="res-url">File URL</label><input id="res-url" placeholder="https://cdn.m3talearn.edu/csc301.pdf"></div>
+              <button type="submit" class="btn btn--primary btn--sm">Publish Resource</button>
+            </form>
+          </div>
+
+          <section class="acard">
+            <h2>Campus Courseware Archive</h2>
+            <div class="repo-grid" id="repo-grid"></div>
+          </section>
+        </section>
+
+        <!-- Tab 4: LTI 1.3 LMS Interop -->
+        <section class="panel" id="panel-lti" role="tabpanel" hidden>
+          <div class="grid2">
+            <form class="acard form-card" id="form-lti">
+              <h2>Register LTI 1.3 Campus LMS</h2>
+              <div class="field"><label for="lti-type">LMS Platform</label><select id="lti-type"><option value="canvas">Canvas LMS</option><option value="moodle">Moodle</option><option value="blackboard">Blackboard</option><option value="sakai">Sakai</option></select></div>
+              <div class="field"><label for="lti-issuer">Issuer URL</label><input id="lti-issuer" type="url" required value="https://canvas.university.edu"></div>
+              <div class="field"><label for="lti-client">Client ID</label><input id="lti-client" required value="canvas-m3ta-01"></div>
+              <div class="field"><label for="lti-deploy">Deployment ID</label><input id="lti-deploy" required value="deploy-2026-fall"></div>
+              <button type="submit" class="btn btn--primary btn--sm">Register LMS Platform</button>
+            </form>
+
+            <section class="acard">
+              <h2>Connected LTI 1.3 Platforms &amp; Grade Sync</h2>
+              <ul class="item-list" id="list-lti"></ul>
+              <form class="form-card ags-form" id="form-ags">
+                <h3>Test AGS Grade Passback</h3>
+                <div class="enroll-row">
+                  <div class="field"><label for="ags-course">Course</label><input id="ags-course" value="CSC 301"></div>
+                  <div class="field"><label for="ags-assign">Assignment</label><input id="ags-assign" value="midterm-01"></div>
+                  <div class="field"><label for="ags-score">Score / 100</label><input id="ags-score" type="number" min="0" max="100" value="88"></div>
+                </div>
+                <button type="submit" class="btn btn--secondary btn--sm">Push Grade to LMS</button>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <script src="universities.js" defer></script>
+</body>
+</html>

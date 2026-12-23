@@ -1,0 +1,72 @@
+/* ==========================================================================
+   M3taLearn — Flashcards (students)
+   Needs: tokens.css, base.css, scene.css, shell.css, math.css, studykit.css (loaded before this file).
+   A card's state (new, due, answered) is always written out, never shown by colour alone.
+   ========================================================================== */
+
+#main.fc { max-width: 1000px; padding-top: 4px; outline: none; }
+.fc__head { padding: 8px 0 20px; }
+.fc__head h1 { margin: 0; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.08; font-weight: 700; letter-spacing: -0.028em; outline: none; }
+.fc__sub { margin-top: 8px; color: var(--muted); font-size: 16px; max-width: 70ch; }
+
+.content { display: grid; gap: 18px; }
+.view { display: grid; gap: 18px; }
+
+.make { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: end; }
+.make__focus { grid-column: 1 / 2; }
+.make__go { grid-column: 2 / 3; }
+.make .field__error { grid-column: 1 / -1; }
+.inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inline[hidden] { display: none; }
+.inline__input { min-height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(14, 18, 24, 0.8); color: var(--text); font: inherit; font-size: 14.5px; min-width: 190px; }
+.inline__input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.back { margin: -6px 0 6px -8px; }
+
+/* ---------- Deck list ---------- */
+.decks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.deck { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(14, 18, 24, 0.55); }
+.deck__info { display: grid; gap: 3px; min-width: 0; flex: 1 1 240px; }
+.deck__title { margin: 0; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.deck__meta { margin: 0; font-size: 13px; color: var(--muted); }
+.deck__counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.deck .actions .btn { min-width: 0; }
+
+/* ---------- Cards in a deck ---------- */
+.banner { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.07); font-size: 14.5px; }
+.banner[hidden] { display: none; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.card { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(14, 18, 24, 0.55); }
+.card__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card__front { margin: 0; font-weight: 600; font-size: 15.5px; overflow-wrap: anywhere; flex: 1 1 260px; }
+.card__back { margin: 0; color: var(--text); font-size: 15px; overflow-wrap: anywhere; }
+.card__tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.card__quote, .flash__quote { margin: 0; padding: 8px 12px; border-left: 3px solid rgba(167, 176, 192, 0.35); color: var(--muted); font-size: 13.5px; font-style: italic; overflow-wrap: anywhere; }
+.card__quote::before, .flash__quote::before { content: 'From your note: '; font-style: normal; font-weight: 600; }
+.card__tools { display: flex; gap: 6px; }
+.card__edit { display: grid; gap: 10px; }
+
+/* ---------- Study ---------- */
+.study { max-width: 760px; width: 100%; margin: 0 auto; }
+.progress { display: grid; gap: 8px; margin-bottom: 16px; font-size: 13.5px; color: var(--muted); }
+.bar { height: 8px; border-radius: 99px; background: rgba(167, 176, 192, 0.16); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--teal)); transition: width 0.4s var(--ease); }
+.flash { display: grid; gap: 16px; align-content: start; min-height: 240px; padding: 26px; border-radius: 18px; border: 1px solid var(--line); background: rgba(14, 18, 24, 0.7); }
+.flash__label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.flash__text { font-size: clamp(19px, 2.6vw, 24px); line-height: 1.4; overflow-wrap: anywhere; }
+.flash__answer { display: grid; gap: 10px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.flash__answer[hidden], .flash__quote[hidden], .rate[hidden], #study-run[hidden], #study-done[hidden] { display: none; }
+.study__actions { margin-top: 16px; }
+.rate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.rate__btn { display: inline-flex; flex-direction: column; gap: 2px; padding: 8px 4px; height: auto; min-height: 56px; }
+.rate__btn kbd { font: 500 11.5px/1 var(--mono, ui-monospace, monospace); color: var(--dim); }
+.hint { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
+.tally { list-style: none; margin: 12px 0 18px; padding: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 15px; }
+#study-done h3 { margin: 0 0 6px; font-size: 22px; }
+#study-done p { margin: 0; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .make { grid-template-columns: minmax(0, 1fr); }
+  .make__focus, .make__go { grid-column: auto; }
+  .flash { padding: 18px; }
+  .rate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

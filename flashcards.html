@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flashcards · M3taLearn</title>
+  <meta name="description" content="Make flashcards from your own notes and study them with spaced repetition.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="math.css">
+  <link rel="stylesheet" href="studykit.css">
+  <link rel="stylesheet" href="flashcards.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="fc" tabindex="-1" aria-labelledby="fc-title">
+
+        <div class="fc__head">
+          <h1 id="fc-title" tabindex="-1">Flashcards</h1>
+          <p class="fc__sub" id="fc-sub">Make cards from your own notes. Each card shows the line of your note it came from, and cards you find hard come back sooner.</p>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="notice" id="error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="error-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+        </div>
+
+        <section class="acard blocked" id="blocked" hidden aria-labelledby="blocked-title">
+          <svg class="ico blocked__icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <h2 id="blocked-title">Flashcards are for students</h2>
+          <p id="blocked-text">Sign in with a student account to use them.</p>
+          <a class="btn btn--secondary" href="index.html"><span class="btn__label">Back</span></a>
+        </section>
+
+        <div class="content" id="content" hidden>
+
+          <!-- ===== All decks ===== -->
+          <div class="view" id="view-decks">
+            <section class="acard" aria-labelledby="make-title">
+              <div class="acard__head"><div><h2 id="make-title">Make cards from a note</h2><p class="acard__sub" id="make-sub">Pick one of your notes. Only what the note says is used.</p></div></div>
+              <form id="make-form" class="make" novalidate>
+                <div class="field">
+                  <label for="make-note">Note</label>
+                  <select id="make-note"></select>
+                </div>
+                <div class="field">
+                  <label for="make-count">How many cards</label>
+                  <select id="make-count">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                  </select>
+                </div>
+                <div class="field make__focus">
+                  <label for="make-focus">Focus (optional)</label>
+                  <input type="text" id="make-focus" maxlength="200" autocomplete="off" placeholder="For example: stomata and chlorophyll">
+                </div>
+                <div class="actions make__go">
+                  <button type="submit" class="btn btn--primary" id="make-go"><span class="btn__label">Make flashcards</span></button>
+                </div>
+              </form>
+              <p class="field__error" id="make-error" role="alert"></p>
+              <p class="empty" id="make-empty" hidden>You have no notes yet. <a href="notes.html">Write a note</a> first, then come back.</p>
+            </section>
+
+            <section class="acard" aria-labelledby="decks-title">
+              <div class="acard__head">
+                <div><h2 id="decks-title">Your decks</h2><p class="acard__sub" id="decks-count"></p></div>
+                <form id="deck-form" class="inline" novalidate>
+                  <label class="sr-only" for="deck-title">New empty deck</label>
+                  <input type="text" id="deck-title" maxlength="120" autocomplete="off" placeholder="New empty deck" class="inline__input">
+                  <button type="submit" class="btn btn--secondary btn--sm"><span class="btn__label">Add deck</span></button>
+                </form>
+              </div>
+              <ul class="decks" id="decks"></ul>
+              <p class="empty" id="decks-empty" hidden>No decks yet. Make one from a note above.</p>
+            </section>
+          </div>
+
+          <!-- ===== One deck ===== -->
+          <div class="view" id="view-deck" hidden>
+            <section class="acard" aria-labelledby="deck-heading">
+              <div class="back"><button type="button" class="btn btn--ghost btn--sm" id="deck-back"><span class="btn__label">← All decks</span></button></div>
+              <div class="acard__head">
+                <div><h2 id="deck-heading" tabindex="-1">Deck</h2><p class="acard__sub" id="deck-meta"></p></div>
+                <div class="actions">
+                  <button type="button" class="btn btn--primary btn--sm" id="deck-study"><span class="btn__label">Study</span></button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="deck-more" hidden><span class="btn__label">Make more from note</span></button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="deck-rename"><span class="btn__label">Rename</span></button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="deck-delete"><span class="btn__label">Delete deck</span></button>
+                </div>
+              </div>
+              <form id="rename-form" class="inline" hidden novalidate>
+                <label class="sr-only" for="rename-title">Deck name</label>
+                <input type="text" id="rename-title" maxlength="120" autocomplete="off" class="inline__input">
+                <button type="submit" class="btn btn--primary btn--sm"><span class="btn__label">Save name</span></button>
+                <button type="button" class="btn btn--ghost btn--sm" id="rename-cancel"><span class="btn__label">Cancel</span></button>
+              </form>
+              <p class="banner" id="deck-banner" role="status" hidden></p>
+              <ul class="cards" id="cards"></ul>
+              <p class="empty" id="cards-empty" hidden>This deck has no cards yet. Add one below.</p>
+            </section>
+
+            <section class="acard" aria-labelledby="add-title">
+              <div class="acard__head"><div><h2 id="add-title">Add a card yourself</h2><p class="acard__sub">Cards you write have no note line to point to.</p></div></div>
+              <form id="add-form" class="add" novalidate>
+                <div class="field"><label for="add-front">Question</label><textarea id="add-front" rows="2" maxlength="300"></textarea></div>
+                <div class="field"><label for="add-back">Answer</label><textarea id="add-back" rows="2" maxlength="600"></textarea></div>
+                <p class="field__error" id="add-error" role="alert"></p>
+                <div class="actions"><button type="submit" class="btn btn--secondary" id="add-go"><span class="btn__label">Add card</span></button></div>
+              </form>
+            </section>
+          </div>
+
+          <!-- ===== Studying ===== -->
+          <div class="view" id="view-study" hidden>
+            <section class="acard study" aria-labelledby="study-heading">
+              <div class="back"><button type="button" class="btn btn--ghost btn--sm" id="study-back"><span class="btn__label">← Back to deck</span></button></div>
+              <h2 class="sr-only" id="study-heading" tabindex="-1">Studying</h2>
+              <div id="study-run">
+                <div class="progress">
+                  <span id="study-count" aria-live="polite"></span>
+                  <div class="bar" id="study-bar" role="progressbar" aria-label="Progress through this session" aria-valuemin="0" aria-valuemax="100"><span id="study-fill"></span></div>
+                </div>
+                <div class="flash" id="flash">
+                  <p class="flash__label" id="flash-label">Question</p>
+                  <div class="flash__text" id="flash-front"></div>
+                  <div class="flash__answer" id="flash-answer" hidden>
+                    <p class="flash__label">Answer</p>
+                    <div class="flash__text" id="flash-back"></div>
+                    <blockquote class="flash__quote" id="flash-quote" hidden></blockquote>
+                  </div>
+                </div>
+                <p class="field__error" id="study-error" role="alert"></p>
+                <div class="actions study__actions">
+                  <button type="button" class="btn btn--primary" id="reveal"><span class="btn__label">Show answer</span></button>
+                  <div class="rate" id="rate" hidden role="group" aria-label="How well did you remember it?">
+                    <button type="button" class="btn btn--secondary rate__btn" data-rating="again"><span class="btn__label">Again</span><kbd>1</kbd></button>
+                    <button type="button" class="btn btn--secondary rate__btn" data-rating="hard"><span class="btn__label">Hard</span><kbd>2</kbd></button>
+                    <button type="button" class="btn btn--secondary rate__btn" data-rating="good"><span class="btn__label">Good</span><kbd>3</kbd></button>
+                    <button type="button" class="btn btn--secondary rate__btn" data-rating="easy"><span class="btn__label">Easy</span><kbd>4</kbd></button>
+                  </div>
+                </div>
+                <p class="hint" id="study-hint">Press Space to show the answer, then 1 to 4 to say how it went.</p>
+              </div>
+              <div id="study-done" hidden>
+                <h3 id="done-title">Session finished</h3>
+                <p id="done-text"></p>
+                <ul class="tally" id="done-tally"></ul>
+                <div class="actions">
+                  <button type="button" class="btn btn--primary" id="done-more" hidden><span class="btn__label">Study more</span></button>
+                  <button type="button" class="btn btn--secondary" id="done-back"><span class="btn__label">Back to deck</span></button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to show your flashcards. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <script src="math.js" defer></script>
+  <script src="studykit.js" defer></script>
+  <script src="flashcards.js" defer></script>
+</body>
+</html>

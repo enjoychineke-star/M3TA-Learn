@@ -1,0 +1,57 @@
+/* ==========================================================================
+   M3taLearn — math typesetting for the DOM produced by math.js.
+   Needs: tokens.css (loaded before this file).
+   ========================================================================== */
+
+.math {
+  display: inline-block; white-space: nowrap; line-height: 1.35; vertical-align: baseline;
+  font-family: var(--font-display); font-size: 1.1em; letter-spacing: 0.01em;
+}
+.math--display { font-size: 1.32em; }
+.math--raw { font-family: var(--font-mono); font-size: 0.92em; color: var(--muted); }
+
+.mi { font-style: italic; }
+.mgreek { font-style: normal; }
+.mgreek:not(.mo) { font-family: var(--font-display); }
+.mn { font-style: normal; }
+.mo { font-style: normal; }
+.mbin { margin: 0 0.24em; }
+.mun { margin: 0 0.05em 0 0; }
+.mcomma { margin-right: 0.22em; }
+.mprime { font-style: normal; margin-left: 0.04em; }
+.mfn { font-style: normal; margin-right: 0.14em; }
+.mfn + .mgroup, .mfn + .mo { margin-left: 0.02em; }
+.mtext { font-family: var(--font-ui); font-style: normal; font-size: 0.78em; margin: 0 0.12em; letter-spacing: 0; }
+.mempty { display: inline-block; width: 0; }
+
+.msp { display: inline-block; }
+.msp--thin { width: 0.17em; }
+.msp--med { width: 0.28em; }
+.msp--neg { width: 0; margin-left: -0.1em; }
+.msp--quad { width: 1em; }
+.msp--qquad { width: 2em; }
+
+.mop--big { font-size: 1.55em; line-height: 1; vertical-align: -0.14em; margin-right: 0.06em; font-style: normal; }
+
+.mscripted { display: inline-block; }
+.msup, .msub { font-size: 0.7em; line-height: 0; position: relative; }
+.msup { vertical-align: 0.66em; margin-left: 0.04em; }
+.msub { vertical-align: -0.34em; margin-left: 0.04em; }
+.mscripts { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.7em; line-height: 1.15; margin-left: 0.06em; }
+
+.mfrac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.14em; }
+.mfrac__num { padding: 0 0.28em 0.1em; border-bottom: 1.5px solid currentColor; text-align: center; }
+.mfrac__den { padding: 0.1em 0.28em 0; text-align: center; }
+
+.msqrt { display: inline-flex; align-items: stretch; }
+.msqrt__sign { font-size: 1.12em; line-height: 1; margin-right: -0.04em; }
+.msqrt__body { border-top: 1.5px solid currentColor; padding: 0 0.14em; margin-top: 0.1em; }
+
+.mmatrix {
+  display: inline-grid; grid-template-columns: repeat(var(--cols, 1), auto); gap: 0.28em 1em;
+  padding: 0.2em 0.6em; vertical-align: middle; margin: 0 0.12em;
+  border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 5px;
+}
+.mmatrix--p { border-radius: 0.9em; }
+.mmatrix--n { border: 0; padding: 0.2em 0.1em; }
+.mcell { text-align: center; }

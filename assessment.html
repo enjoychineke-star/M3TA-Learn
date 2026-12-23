@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diagnostic Assessment · M3taLearn</title>
+  <meta name="description" content="Initial student diagnostic assessment form to calibrate your personal dashboard, weak topics, and revision plan.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="assessment.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="asm" tabindex="-1">
+        <div class="asm__head">
+          <span class="badge badge--accent">Student Onboarding</span>
+          <h1 id="asm-title">Diagnostic Assessment Form</h1>
+          <p class="asm__sub">
+            Fill out your baseline evaluation. Your responses immediately calibrate your 
+            <strong>Dashboard</strong>, seed <strong>Today's Focus</strong> with your self-assessed difficult topics, 
+            and generate your personalized revision timetable.
+          </p>
+        </div>
+
+        <div id="status-msg" class="notice notice--info" hidden></div>
+
+        <form id="assessment-form" class="asm-form">
+          
+          <!-- 1. Biodata -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">1. Biodata</legend>
+            <div class="asm-grid asm-grid--2">
+              <div class="field">
+                <label for="studentName">Full Name *</label>
+                <input type="text" id="studentName" name="studentName" required placeholder="e.g. Chidi Amadi">
+              </div>
+              <div class="field">
+                <label for="gradeLevel">Class / Grade *</label>
+                <select id="gradeLevel" name="gradeLevel" required>
+                  <option value="SS 1">Senior Secondary 1 (SS 1)</option>
+                  <option value="SS 2" selected>Senior Secondary 2 (SS 2)</option>
+                  <option value="SS 3">Senior Secondary 3 (SS 3)</option>
+                  <option value="JSS 1">Junior Secondary 1 (JSS 1)</option>
+                  <option value="JSS 2">Junior Secondary 2 (JSS 2)</option>
+                  <option value="JSS 3">Junior Secondary 3 (JSS 3)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" min="6" max="99" placeholder="e.g. 16">
+              </div>
+              <div class="field">
+                <label for="religion">Religion</label>
+                <input type="text" id="religion" name="religion" placeholder="e.g. Christianity / Islam">
+              </div>
+            </div>
+            <div class="field">
+              <label for="address">Residential / School Address</label>
+              <input type="text" id="address" name="address" placeholder="e.g. Surulere, Lagos State">
+            </div>
+          </fieldset>
+
+          <!-- 2. Academic History (Hx) -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">2. Academic History (Hx)</legend>
+            <div class="field">
+              <label>Past Academic Results Available?</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="pastResultsAvailable" value="true" checked> Available
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="pastResultsAvailable" value="false"> Not available
+                </label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bestSubjectsOrder">Best subjects in descending order (Best &rarr; Difficult)</label>
+              <input type="text" id="bestSubjectsOrder" name="bestSubjectsOrder" placeholder="e.g. Mathematics, Physics, Chemistry, English, Biology">
+              <small class="field-help">Separate subjects with commas.</small>
+            </div>
+          </fieldset>
+
+          <!-- 3. Subject / Topic Evaluation Score (Best, Good, Difficult) -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">3. Subject / Topic Assessment Score</legend>
+            <p class="asm-card__desc">
+              Rate your confidence across key STEM & Arts topics. Topics marked as 
+              <span class="tag-diff">Difficult</span> will immediately be prioritized on your Dashboard as <strong>Today's Focus</strong>!
+            </p>
+
+            <div class="topic-columns">
+              <!-- Best Topics -->
+              <div class="topic-col topic-col--best">
+                <div class="topic-col__head">
+                  <span class="dot dot--best"></span>
+                  <h3>Best (High Mastery)</h3>
+                </div>
+                <div id="topics-best" class="topic-list"></div>
+                <div class="topic-add">
+                  <input type="text" id="add-best-name" placeholder="Topic name (e.g. Quadratic Eq)">
+                  <select id="add-best-subj">
+                    <option value="Mathematics">Maths</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English Language">English</option>
+                  </select>
+                  <button type="button" class="btn btn--secondary btn--sm" id="btn-add-best">+ Add</button>
+                </div>
+              </div>
+
+              <!-- Good Topics -->
+              <div class="topic-col topic-col--good">
+                <div class="topic-col__head">
+                  <span class="dot dot--good"></span>
+                  <h3>Good (Moderate)</h3>
+                </div>
+                <div id="topics-good" class="topic-list"></div>
+                <div class="topic-add">
+                  <input type="text" id="add-good-name" placeholder="Topic name (e.g. Cell Biology)">
+                  <select id="add-good-subj">
+                    <option value="Biology">Biology</option>
+                    <option value="Mathematics">Maths</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="English Language">English</option>
+                  </select>
+                  <button type="button" class="btn btn--secondary btn--sm" id="btn-add-good">+ Add</button>
+                </div>
+              </div>
+
+              <!-- Difficult Topics -->
+              <div class="topic-col topic-col--diff">
+                <div class="topic-col__head">
+                  <span class="dot dot--diff"></span>
+                  <h3>Difficult (Urgent Focus)</h3>
+                </div>
+                <div id="topics-diff" class="topic-list"></div>
+                <div class="topic-add">
+                  <input type="text" id="add-diff-name" placeholder="Topic name (e.g. Surds & Indices)">
+                  <select id="add-diff-subj">
+                    <option value="Mathematics">Maths</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="English Language">English</option>
+                  </select>
+                  <button type="button" class="btn btn--accent btn--sm" id="btn-add-diff">+ Add</button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 4. Career Interest & Personal Study -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">4. Career Interest & Personal Study Habits</legend>
+            <div class="asm-grid asm-grid--2">
+              <div class="field">
+                <label for="careerInterest">Career Interest / Aspiration *</label>
+                <input type="text" id="careerInterest" name="careerInterest" required placeholder="e.g. Computer Engineering / Medicine / Law">
+              </div>
+              <div class="field">
+                <label>Do you have a personal study timetable?</label>
+                <div class="radio-group">
+                  <label class="radio-label">
+                    <input type="radio" name="hasPersonalTimetable" value="true" checked> Yes
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="hasPersonalTimetable" value="false"> No
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="studyDurationMinutes">Daily Study Duration (Minutes)</label>
+                <select id="studyDurationMinutes" name="studyDurationMinutes">
+                  <option value="45">45 minutes</option>
+                  <option value="60">1 hour (60 mins)</option>
+                  <option value="90" selected>1.5 hours (90 mins)</option>
+                  <option value="120">2 hours (120 mins)</option>
+                  <option value="180">3 hours (180 mins)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="preferredStudyPeriod">Preferred Period of the Day</label>
+                <select id="preferredStudyPeriod" name="preferredStudyPeriod">
+                  <option value="morning">Morning (Early dawn / Before school)</option>
+                  <option value="afternoon">Afternoon (After school)</option>
+                  <option value="evening" selected>Evening (5:00 PM – 8:00 PM)</option>
+                  <option value="night">Night (8:00 PM – 10:00 PM)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 5. Social & Cultural History (Hx) -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">5. Social & Cultural Context</legend>
+            <div class="asm-grid asm-grid--2">
+              <div class="field">
+                <label for="familyValues">Family Values</label>
+                <input type="text" id="familyValues" name="familyValues" placeholder="e.g. Diligence, Integrity, Discipline, Faith">
+              </div>
+              <div class="field">
+                <label for="friendshipValues">Friendship Values</label>
+                <input type="text" id="friendshipValues" name="friendshipValues" placeholder="e.g. Peer accountability, Study teamwork">
+              </div>
+              <div class="field">
+                <label for="hobbies">Hobbies</label>
+                <input type="text" id="hobbies" name="hobbies" placeholder="e.g. Chess, Coding, Football, Reading">
+              </div>
+              <div class="field">
+                <label for="talents">Talents</label>
+                <input type="text" id="talents" name="talents" placeholder="e.g. Mental math, Electronics, Creative writing">
+              </div>
+            </div>
+            <div class="field">
+              <label for="homeChores">Home Chores</label>
+              <input type="text" id="homeChores" name="homeChores" placeholder="e.g. Dishwashing, Sweeping, Cooking assistance">
+            </div>
+            <div class="field">
+              <label for="culturalBooks">Good Books Outside School Curriculum / Work</label>
+              <textarea id="culturalBooks" name="culturalBooks" rows="2" placeholder="Books on history, biographies, science, technology, sport, or business (e.g. Things Fall Apart, Steve Jobs Biography)"></textarea>
+            </div>
+          </fieldset>
+
+          <!-- 6. Goals, Assessment Summary & Planning -->
+          <fieldset class="asm-card">
+            <legend class="asm-card__title">6. Evaluation of Goals & Plan Setting</legend>
+            <div class="field">
+              <label for="goalsEvaluation">Evaluation of Goals (Target Exam Scores & Aspirations)</label>
+              <textarea id="goalsEvaluation" name="goalsEvaluation" rows="3" placeholder="e.g. Score 8 A1s in WAEC, 320 in UTME, secure admission into UNILAG Computer Engineering."></textarea>
+            </div>
+            <div class="field">
+              <label for="assessmentSummary">Summary of Finding / Assessment</label>
+              <textarea id="assessmentSummary" name="assessmentSummary" rows="2" placeholder="e.g. Strong foundational algebra; requires reinforcement in Surds and Kinematics."></textarea>
+            </div>
+            <div class="field">
+              <label for="planGoalSetting">Plan / Goal Setting</label>
+              <textarea id="planGoalSetting" name="planGoalSetting" rows="2" placeholder="e.g. Complete 2 quiz attempts daily during evening study, review flashcards for weak topics."></textarea>
+            </div>
+          </fieldset>
+
+          <!-- Submit -->
+          <div class="asm-actions">
+            <button type="submit" class="btn btn--primary btn--lg" id="btn-submit">
+              Save Assessment & Prime Dashboard &rarr;
+            </button>
+            <a href="dashboard.html" class="btn btn--secondary btn--lg">Cancel / Return to Dashboard</a>
+          </div>
+
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="scene.js"></script>
+  <script src="shell.js"></script>
+  <script src="mobile.js"></script>
+  <script src="assessment.js"></script>
+</body>
+</html>

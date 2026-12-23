@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Planner · M3taLearn</title>
+  <meta name="description" content="Tell the planner when you can study and AI builds your week: topics, practice questions and revision, weakest subjects first.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="planner.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, check, refresh, alerts) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v16H6.500A2.500 2.500 0 0 0 4 21.500V5.500Z"/><path d="M4 18.500A2.500 2.500 0 0 1 6.500 16H20"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3m13-2v2a3 3 0 0 1-3 3H4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="planner" tabindex="-1" aria-labelledby="planner-title">
+
+        <div class="planner__head">
+          <div>
+            <div class="planner__title">
+              <h1 id="planner-title" tabindex="-1">Study Planner</h1>
+              <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Powered by AI</span>
+            </div>
+            <p class="planner__sub">Tell me when you can study. I'll decide what, when and how much, weakest topics first.</p>
+          </div>
+          <div class="planner__tools">
+            <button type="button" class="btn btn--secondary btn--sm" id="download" disabled>
+              <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
+              <span>Add to calendar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="planner__layout">
+
+          <!-- Availability -->
+          <form class="pcard prefs" id="prefs" novalidate aria-labelledby="prefs-title">
+            <h2 id="prefs-title">Your availability</h2>
+
+            <fieldset class="prefs__field">
+              <legend>Study days</legend>
+              <div class="daypick" id="day-picker"></div>
+            </fieldset>
+
+            <div class="prefs__field">
+              <label for="start-time">Start time</label>
+              <select id="start-time" name="start"></select>
+            </div>
+
+            <div class="prefs__field">
+              <label for="session-length">Session length</label>
+              <select id="session-length" name="length">
+                <option value="45">45 minutes</option>
+                <option value="60" selected>1 hour</option>
+                <option value="90">1 hour 30 minutes</option>
+              </select>
+            </div>
+
+            <p class="prefs__error" id="prefs-error" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--primary btn--block" id="generate">
+              <svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>
+              <span id="generate-label">Generate my plan</span>
+            </button>
+            <p class="prefs__note" id="demo-note" hidden>Demo planner: a rule-based generator that plans four topics from your dashboard scores. The live planner uses your real results.</p>
+          </form>
+
+          <!-- Plan -->
+          <section class="plan" aria-labelledby="week-title">
+
+            <div class="plan__status" id="status" role="status" aria-live="polite"></div>
+
+            <!-- Loading -->
+            <div class="plan__loading" id="loading" aria-hidden="true">
+              <div class="skeleton skeleton--bar"></div>
+              <div class="skeleton-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+            </div>
+
+            <!-- Error -->
+            <div class="notice" id="error" role="alert" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+              <p id="error-text">Something went wrong.</p>
+              <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+            </div>
+
+            <!-- Nothing planned yet -->
+            <div class="pcard empty" id="empty" hidden>
+              <div class="empty__icon" aria-hidden="true"><svg class="ico"><use href="#i-calendar"/></svg></div>
+              <h2>No plan for this week yet</h2>
+              <p>Pick your study days and a start time, then let AI build the week. You can regenerate it as often as you like.</p>
+            </div>
+
+            <!-- The week -->
+            <div class="board" id="board" hidden>
+              <div class="board__head">
+                <div>
+                  <h2 id="week-title" tabindex="-1">This week</h2>
+                  <p class="board__sub" id="week-sub"></p>
+                </div>
+                <div class="board__progress">
+                  <span class="pill" id="progress-count" aria-live="polite"></span>
+                  <div class="bar" aria-hidden="true"><span id="progress-bar"></span></div>
+                </div>
+              </div>
+
+              <ol class="days" id="days" aria-label="Your week"></ol>
+
+              <section class="pcard why" aria-labelledby="why-title">
+                <h2 id="why-title">Why this plan</h2>
+                <p class="why__summary" id="summary"></p>
+                <ul class="why__list" id="reasons"></ul>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to build your study plan. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <!-- Demo-only generator. Delete this line when config.js has useMock:false. -->
+  <script src="evaluation-mock.js" defer></script>
+  <script src="planner-mock.js" defer></script>
+  <script src="planner.js" defer></script>
+</body>
+</html>

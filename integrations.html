@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Integrations · M3taLearn</title>
+  <meta name="description" content="Connect your favorite cloud platforms, calendar, video classrooms, and coding repositories to your M3taLearn study workspace.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="integrations.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="integ-view" tabindex="-1">
+        <div class="integ-head">
+          <span class="badge badge--accent">Ecosystem Integrations</span>
+          <h1>Connect Your Study Tools</h1>
+          <p class="integ-sub">
+            Sync revision timetables to Google Calendar, export study notes to Drive and Notion,
+            spin up live Zoom study rooms, and back up your coding solutions to GitHub.
+          </p>
+        </div>
+
+        <div id="notice-msg" class="notice notice--info" hidden></div>
+
+        <!-- Integrations Grid (8 Providers) -->
+        <div class="integ-grid" id="providers-grid">
+          <div class="integ-loading">Loading available integrations...</div>
+        </div>
+
+        <!-- Sync Activity Logs -->
+        <section class="integ-logs-card card">
+          <div class="integ-logs-head">
+            <div>
+              <h2>Integration Activity Log</h2>
+              <p class="integ-card__sub">Recent synchronizations, calendar pushes, and cloud backups.</p>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" id="btn-refresh-logs">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="integ-table">
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Action</th>
+                  <th>Items</th>
+                  <th>Status</th>
+                  <th>Summary</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr><td colspan="6" class="cell-empty">Loading logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Connect Modal Dialog -->
+  <dialog id="connect-modal" class="integ-modal">
+    <form method="dialog" id="connect-form" class="integ-modal__box">
+      <div class="integ-modal__head">
+        <h3 id="modal-provider-title">Connect Provider</h3>
+        <button type="button" class="btn-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <p id="modal-provider-desc" class="integ-modal__desc"></p>
+      
+      <div class="field">
+        <label for="connect-email">Account Email *</label>
+        <input type="email" id="connect-email" required placeholder="e.g. student@school.edu">
+      </div>
+      <div class="field">
+        <label for="connect-name">Account Name / Display Name *</label>
+        <input type="text" id="connect-name" required placeholder="e.g. Chidi Amadi">
+      </div>
+
+      <input type="hidden" id="connect-provider-id">
+
+      <div class="integ-modal__actions">
+        <button type="button" class="btn btn--secondary" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="modal-submit">Confirm Connection</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="scene.js"></script>
+  <script src="shell.js"></script>
+  <script src="mobile.js"></script>
+  <script src="integrations.js"></script>
+</body>
+</html>

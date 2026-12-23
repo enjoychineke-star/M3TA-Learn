@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Teacher dashboard · M3taLearn</title>
+  <meta name="description" content="Create a class, share its code, and see your class average, weak topic and strong topic as students learn.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="teacher.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, alert, plus, check, refresh) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5 15V6.500A1.500 1.500 0 0 1 6.500 5H15"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-flat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="teacher" tabindex="-1" aria-labelledby="teacher-title">
+
+        <div class="teacher__head">
+          <div>
+            <div class="teacher__title">
+              <h1 id="teacher-title" tabindex="-1">Teacher dashboard</h1>
+              <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Live from your students' quizzes</span>
+            </div>
+            <p class="teacher__sub">Create a class, share its code, and see how your students are doing.</p>
+          </div>
+          <button type="button" class="btn btn--primary" id="new-toggle" aria-expanded="false" aria-controls="create" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span class="btn__label">New class</span>
+          </button>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="loading" id="loading" aria-hidden="true">
+          <div class="skeleton skeleton--bar"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <div class="notice" id="error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="error-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+        </div>
+
+        <!-- Shown to a student who opens this page. The server refuses their requests too. -->
+        <section class="acard blocked" id="blocked" hidden aria-labelledby="blocked-title">
+          <svg class="ico blocked__icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <h2 id="blocked-title">This area is for teachers</h2>
+          <p>You are signed in with a student account. You can join a class from My classes.</p>
+          <a class="btn btn--secondary" href="classes.html"><span class="btn__label">Go to My classes</span></a>
+        </section>
+
+        <div class="content" id="content" hidden>
+
+          <!-- Create a class -->
+          <form class="acard create" id="create" hidden novalidate aria-labelledby="create-title">
+            <h2 id="create-title">Create a class</h2>
+            <div class="create__grid">
+              <div class="field">
+                <label for="class-name">Class name</label>
+                <input id="class-name" name="name" type="text" maxlength="60" autocomplete="off" required aria-describedby="class-name-error" placeholder="Year 12 Mathematics">
+                <p class="field__error" id="class-name-error" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="class-subject">Subject</label>
+                <input id="class-subject" name="subject" type="text" maxlength="40" autocomplete="off" required list="subject-list" aria-describedby="class-subject-error" placeholder="Mathematics">
+                <datalist id="subject-list"><option value="Mathematics"></option><option value="Physics"></option><option value="Chemistry"></option><option value="Biology"></option><option value="English"></option><option value="Further Mathematics"></option></datalist>
+                <p class="field__error" id="class-subject-error" role="alert"></p>
+              </div>
+            </div>
+            <div class="create__actions">
+              <button type="submit" class="btn btn--primary" id="create-submit"><span class="btn__label">Create class</span></button>
+              <button type="button" class="btn btn--ghost" id="create-cancel"><span class="btn__label">Cancel</span></button>
+            </div>
+            <p class="create__note">You get a code to share. Students use it to join, and they see what you will be able to see before they do.</p>
+          </form>
+
+          <!-- Your classes -->
+          <div class="tabs" id="tabs-wrap" hidden>
+            <div class="tabs__list" id="tabs" role="group" aria-label="Your classes"></div>
+          </div>
+
+          <!-- No classes yet -->
+          <section class="acard empty-card" id="no-classes" hidden aria-labelledby="no-classes-title">
+            <h2 id="no-classes-title">You have no classes yet</h2>
+            <p>Create your first class to get a join code for your students.</p>
+            <button type="button" class="btn btn--primary" id="empty-create"><span class="btn__label">Create a class</span></button>
+          </section>
+
+          <!-- One class -->
+          <section class="class" id="class-view" hidden aria-labelledby="class-name-heading">
+            <header class="class__head">
+              <div>
+                <h2 id="class-name-heading" tabindex="-1">Class</h2>
+                <p class="class__meta" id="class-meta"></p>
+              </div>
+            </header>
+
+            <!-- Join code -->
+            <div class="acard joincode" aria-labelledby="joincode-title">
+              <div class="joincode__main">
+                <h3 id="joincode-title">Join code</h3>
+                <p class="joincode__code" id="join-code" aria-label="Join code"></p>
+                <p class="joincode__hint">Students open My classes and enter this code.</p>
+              </div>
+              <div class="joincode__actions">
+                <button type="button" class="btn btn--secondary btn--sm" id="copy-code"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn__label">Copy code</span></button>
+                <button type="button" class="btn btn--secondary btn--sm" id="copy-link"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="btn__label">Copy invite link</span></button>
+                <button type="button" class="btn btn--ghost btn--sm" id="new-code"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn__label" id="new-code-label">New code</span></button>
+              </div>
+            </div>
+
+            <!-- The three headline numbers -->
+            <section class="heads" aria-label="Class results">
+              <article class="head head--avg"><h3>Class Average</h3><p class="head__value" id="head-avg">—</p><p class="head__note" id="head-avg-note"></p></article>
+              <article class="head head--weak"><h3>Weak Topic</h3><p class="head__value" id="head-weak">—</p><p class="head__note" id="head-weak-note"></p></article>
+              <article class="head head--strong"><h3>Strong Topic</h3><p class="head__value" id="head-strong">—</p><p class="head__note" id="head-strong-note"></p></article>
+            </section>
+            <p class="heads__wait" id="heads-wait" hidden></p>
+
+            <!-- Topic breakdown -->
+            <section class="acard" id="topics-card" aria-labelledby="topics-title" hidden>
+              <header class="acard__head"><div><h3 id="topics-title">Topics, weakest first</h3><p class="acard__sub">Average score across the class, and how many students are below 60%</p></div></header>
+              <ul class="topics" id="topics"></ul>
+            </section>
+
+            <!-- Students -->
+            <section class="acard" aria-labelledby="students-title">
+              <header class="acard__head">
+                <div><h3 id="students-title">Students</h3><p class="acard__sub" id="students-sub"></p></div>
+                <div class="head__actions" style="display:flex;gap:0.5rem;align-items:center;">
+                  <button type="button" class="btn btn--secondary btn--sm" id="btn-import-csv">
+                    <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>
+                    <span class="btn__label">Import CSV Roster</span>
+                  </button>
+                  <label class="check" id="attention-wrap" hidden><input type="checkbox" id="attention-only"><span id="attention-label">Needs attention only</span></label>
+                </div>
+              </header>
+              <div class="students__empty" id="students-empty" hidden>
+                <p id="students-empty-text">No students yet.</p>
+                <button type="button" class="btn btn--secondary btn--sm" id="add-sample" hidden><span class="btn__label">Add sample students (demo)</span></button>
+              </div>
+              <div class="table-wrap" id="table-wrap" role="region" aria-label="Students table" tabindex="0" hidden>
+                <table class="students" id="students">
+                  <thead><tr id="students-head"></tr></thead>
+                  <tbody id="students-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Modal: Bulk CSV Roster Ingestion -->
+            <dialog class="modal" id="modal-import-csv" style="background:var(--color-surface, #141820);color:var(--color-text, #fff);border:1px solid var(--color-border, #2d3748);border-radius:12px;padding:1.5rem;max-width:520px;width:90%;">
+              <form method="dialog" id="form-import-csv">
+                <h3 style="margin-top:0;font-size:1.25rem;">Bulk Student Roster Ingestion</h3>
+                <p style="font-size:0.875rem;color:var(--color-muted,#94a3b8);">Paste a CSV roster or list of students. Format: <code>Full Name, Email Address, Grade</code> (e.g. <code>Amina Bello, amina@school.edu, SS 2</code>). Accounts will be created or attached to this class automatically.</p>
+                <div class="field" style="margin:1rem 0;">
+                  <label for="csv-text">Student CSV Data</label>
+                  <textarea id="csv-text" name="csv" rows="6" style="width:100%;font-family:monospace;background:rgba(0,0,0,0.3);color:#fff;border:1px solid var(--color-border, #374151);border-radius:6px;padding:0.5rem;" placeholder="Name, Email, Grade&#10;Amina Bello, amina@school.edu, SS 2&#10;Emeka Okafor, emeka@school.edu, SS 2" required></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+                  <button type="button" class="btn btn--ghost btn--sm" id="btn-cancel-csv">Cancel</button>
+                  <button type="submit" class="btn btn--primary btn--sm" id="btn-submit-csv">Import Students</button>
+                </div>
+              </form>
+            </dialog>
+
+            <!-- Class Assignments (Phase 2) -->
+            <section class="acard" id="assignments-card" aria-labelledby="assignments-title">
+              <header class="acard__head">
+                <div>
+                  <h3 id="assignments-title">Class Assignments</h3>
+                  <p class="acard__sub">Push mandatory weekly quiz sets and reading packs to this cohort</p>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" id="btn-new-assignment">
+                  <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+                  <span class="btn__label">Set Assignment</span>
+                </button>
+              </header>
+              <div id="assignments-list" style="margin-top:1rem;">
+                <p style="font-size:0.875rem;color:var(--color-muted,#94a3b8);" id="assignments-empty">No assignments set for this class yet.</p>
+                <ul id="assignments-items" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.5rem;" hidden></ul>
+              </div>
+            </section>
+
+            <!-- Modal: New Assignment -->
+            <dialog class="modal" id="modal-assignment" style="background:var(--color-surface, #141820);color:var(--color-text, #fff);border:1px solid var(--color-border, #2d3748);border-radius:12px;padding:1.5rem;max-width:500px;width:90%;">
+              <form method="dialog" id="form-assignment">
+                <h3 style="margin-top:0;font-size:1.25rem;">Create Class Assignment</h3>
+                <div class="field" style="margin-bottom:0.75rem;">
+                  <label for="assign-title">Assignment Title</label>
+                  <input type="text" id="assign-title" name="title" required placeholder="e.g. Weekly Review: Surds & Indices" style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid #374151;background:#0d1117;color:#fff;">
+                </div>
+                <div class="field" style="margin-bottom:0.75rem;">
+                  <label for="assign-topic">Topic ID</label>
+                  <input type="text" id="assign-topic" name="topicId" required placeholder="e.g. math.ss2.surds" style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid #374151;background:#0d1117;color:#fff;">
+                </div>
+                <div class="field" style="margin-bottom:0.75rem;">
+                  <label for="assign-due">Due Date</label>
+                  <input type="date" id="assign-due" name="dueDate" required style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid #374151;background:#0d1117;color:#fff;">
+                </div>
+                <div class="field" style="margin-bottom:1rem;">
+                  <label for="assign-instructions">Instructions (Optional)</label>
+                  <textarea id="assign-instructions" name="instructions" rows="3" placeholder="Complete 15 questions before Friday..." style="width:100%;padding:0.5rem;border-radius:6px;border:1px solid #374151;background:#0d1117;color:#fff;"></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+                  <button type="button" class="btn btn--ghost btn--sm" id="btn-cancel-assignment">Cancel</button>
+                  <button type="submit" class="btn btn--primary btn--sm" id="btn-submit-assignment">Publish Assignment</button>
+                </div>
+              </form>
+            </dialog>
+
+            <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>You can see each student's quiz scores, weak topics and when they last studied. Students are told this before they join. You never see their AI Tutor chats, notes or flashcards.</span></p>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to run the teacher dashboard. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <!-- Demo-only class data and quiz scores. Delete both lines when config.js has useMock:false. -->
+  <script src="evaluation-mock.js" defer></script>
+  <script src="classes-mock.js" defer></script>
+  <script src="classes-api.js" defer></script>
+  <script src="teacher.js" defer></script>
+</body>
+</html>

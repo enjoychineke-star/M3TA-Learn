@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Analytics · M3taLearn</title>
+  <meta name="description" content="See how you study: a year-long activity heatmap, weekly and monthly performance, subject comparison, time spent, weak concepts, growth and a GPA forecast.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="analytics.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, alert, refresh) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-flat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="analytics" tabindex="-1" aria-labelledby="analytics-title">
+
+        <div class="analytics__head">
+          <div class="analytics__title">
+            <h1 id="analytics-title" tabindex="-1">Analytics</h1>
+            <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Powered by AI</span>
+          </div>
+          <p class="analytics__sub">How you study, how you are scoring, and where you are heading. It updates every time you finish a quiz.</p>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="loading" id="loading" aria-hidden="true">
+          <div class="skeleton skeleton--bar"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <div class="notice" id="error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="error-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+        </div>
+
+        <div class="content" id="content" hidden>
+
+          <!-- Headline numbers -->
+          <section class="stats" aria-label="Summary">
+            <article class="stat"><h2>Study time</h2><p class="stat__value" id="stat-time">0h</p><p class="stat__delta" id="stat-time-delta"></p><p class="stat__note">last 30 days</p></article>
+            <article class="stat"><h2>Active days</h2><p class="stat__value" id="stat-days">0</p><p class="stat__delta" id="stat-days-delta"></p><p class="stat__note">of the last 30 days</p></article>
+            <article class="stat"><h2>Average score</h2><p class="stat__value" id="stat-score">0%</p><p class="stat__delta" id="stat-score-delta"></p><p class="stat__note">across your quizzes this week</p></article>
+            <article class="stat"><h2>Confidence growth</h2><p class="stat__value" id="stat-growth">0</p><p class="stat__delta" id="stat-growth-delta"></p><p class="stat__note">over the last 12 weeks</p></article>
+          </section>
+
+          <!-- 1. Heatmap -->
+          <section class="acard" aria-labelledby="heat-title">
+            <header class="acard__head">
+              <div>
+                <h2 id="heat-title">Study activity</h2>
+                <p class="acard__sub" id="heat-summary"></p>
+              </div>
+              <div class="legend legend--scale" aria-hidden="true">
+                <span>Less</span>
+                <i class="swatch" data-level="0"></i><i class="swatch" data-level="1"></i><i class="swatch" data-level="2"></i><i class="swatch" data-level="3"></i><i class="swatch" data-level="4"></i>
+                <span>More</span>
+              </div>
+            </header>
+            <div class="heat" id="heat">
+              <div class="heat__scroll" id="heat-scroll">
+                <div class="heat__months" id="heat-months" aria-hidden="true"></div>
+                <div class="heat__body">
+                  <div class="heat__days" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+                  <div class="heat__grid" id="heat-grid" role="grid" aria-label="Minutes studied each day for the last year. Use the arrow keys to move between days."></div>
+                </div>
+              </div>
+              <div class="tip" id="heat-tip" role="tooltip" hidden></div>
+            </div>
+            <p class="heat__key">Days are shaded by minutes studied: none, under 30, under 90, under 150 and 150 or more.</p>
+          </section>
+
+          <!-- 2 + 3. Weekly and monthly performance -->
+          <div class="grid2">
+            <section class="acard" aria-labelledby="weekly-title">
+              <header class="acard__head"><div><h2 id="weekly-title">Weekly performance</h2><p class="acard__sub">Average quiz score, last 8 weeks</p></div></header>
+              <div id="weekly"></div>
+            </section>
+            <section class="acard" aria-labelledby="monthly-title">
+              <header class="acard__head"><div><h2 id="monthly-title">Monthly performance</h2><p class="acard__sub">Average quiz score, last 6 months</p></div></header>
+              <div id="monthly"></div>
+            </section>
+          </div>
+
+          <!-- 4 + 5. Subject comparison and time spent -->
+          <div class="grid2">
+            <section class="acard" aria-labelledby="subjects-title">
+              <header class="acard__head">
+                <div><h2 id="subjects-title">Subject comparison</h2><p class="acard__sub">Average score now and a month ago</p></div>
+                <div class="legend" aria-hidden="true"><span class="key key--now"></span>Now<span class="key key--before"></span>A month ago</div>
+              </header>
+              <div id="subjects"></div>
+            </section>
+            <section class="acard" aria-labelledby="time-title">
+              <header class="acard__head"><div><h2 id="time-title">Time spent</h2><p class="acard__sub" id="time-sub"></p></div></header>
+              <div id="time"></div>
+            </section>
+          </div>
+
+          <!-- 6. Weak concepts -->
+          <section class="acard" aria-labelledby="weak-title">
+            <header class="acard__head"><div><h2 id="weak-title">Weak concepts</h2><p class="acard__sub">The ideas you get wrong most often, weakest first</p></div></header>
+            <ol class="weak" id="weak"></ol>
+          </section>
+
+          <!-- 7 + 8. Growth and prediction -->
+          <div class="grid2">
+            <section class="acard" aria-labelledby="growth-title">
+              <header class="acard__head"><div><h2 id="growth-title">Growth</h2><p class="acard__sub">Your confidence each week, last 12 weeks</p></div></header>
+              <div class="chart" id="growth-chart"></div>
+              <dl class="facts" id="growth-facts"></dl>
+              <div id="growth-table"></div>
+            </section>
+            <section class="acard" aria-labelledby="pred-title">
+              <header class="acard__head">
+                <div><h2 id="pred-title">Prediction</h2><p class="acard__sub" id="pred-sub"></p></div>
+              </header>
+              <div class="pred__numbers">
+                <p><span class="pred__label">Predicted GPA now</span><strong id="pred-now">0.00</strong></p>
+                <svg class="ico pred__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                <p><span class="pred__label" id="pred-future-label">In 8 weeks</span><strong id="pred-future">0.00</strong><span class="pred__range" id="pred-range"></span></p>
+              </div>
+              <div class="legend legend--lines" aria-hidden="true"><span class="key key--actual"></span>Actual<span class="key key--forecast"></span>Forecast<span class="key key--band"></span>Likely range</div>
+              <div class="chart" id="pred-chart"></div>
+              <div id="pred-table"></div>
+              <h3 class="pred__why">What the forecast is based on</h3>
+              <ul class="basis" id="pred-basis"></ul>
+              <p class="pred__fine">An estimate from your quiz scores and study time. It gets less certain the further ahead it looks, so treat it as a guide, not a promise.</p>
+            </section>
+          </div>
+
+          <!-- Phase 4: Population-Scale AI Analytics -->
+          <div class="grid2" id="phase4-grid">
+            <section class="acard" aria-labelledby="bench-title" id="bench-card">
+              <header class="acard__head">
+                <div><h2 id="bench-title">National &amp; cohort benchmark</h2><p class="acard__sub" id="bench-sub">Percentile rank across 100,000+ students</p></div>
+                <span class="powered" id="bench-pct-badge">—</span>
+              </header>
+              <div class="p4-metrics" id="bench-metrics"></div>
+              <ul class="p4-list" id="bench-subjects"></ul>
+            </section>
+
+            <section class="acard" aria-labelledby="ew-title" id="ew-card">
+              <header class="acard__head">
+                <div><h2 id="ew-title">Early-warning failure detector</h2><p class="acard__sub">Exam readiness &amp; proactive intervention signals</p></div>
+                <span class="ew-badge" id="ew-badge">—</span>
+              </header>
+              <div class="p4-metrics" id="ew-metrics"></div>
+              <h3 class="pred__why">Risk signals &amp; diagnostic factors</h3>
+              <ul class="basis" id="ew-factors"></ul>
+              <h3 class="pred__why">Prescriptive interventions</h3>
+              <ul class="basis" id="ew-interventions"></ul>
+            </section>
+          </div>
+
+          <section class="acard" aria-labelledby="macro-title" id="macro-card">
+            <header class="acard__head">
+              <div><h2 id="macro-title">Macro curriculum bottleneck heatmap</h2><p class="acard__sub" id="macro-sub">Systemic difficulty across national WAEC/JAMB cohorts</p></div>
+              <span class="powered" id="macro-avg-badge">—</span>
+            </header>
+            <div class="macro-grid" id="macro-grid"></div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to draw your analytics. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <!-- Demo-only data. It reads your quiz results from evaluation-mock.js. Delete both lines when config.js has useMock:false. -->
+  <script src="evaluation-mock.js" defer></script>
+  <script src="analytics-mock.js" defer></script>
+  <script src="analytics.js" defer></script>
+</body>
+</html>

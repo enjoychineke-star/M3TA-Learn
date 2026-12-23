@@ -1,0 +1,121 @@
+/* ==========================================================================
+   M3taLearn — shared 3D primitives: scene stage, extruded shapes, orbit rings,
+   floating decoration, cubes. Built by scene.js. Load after base.css.
+   ========================================================================== */
+
+/* ---------- Scene stage ---------- */
+.scene {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transform-style: preserve-3d; opacity: 0; pointer-events: none;
+  transition: transform 1s var(--ease), opacity 0.6s var(--ease);
+}
+.scene > * { grid-area: 1 / 1; }
+.scene[data-state="active"] { opacity: 1; transform: none; }
+.scene[data-state="prev"] { transform: translate3d(-30%, 0, -360px) rotateY(42deg); }
+.scene[data-state="next"] { transform: translate3d(30%, 0, -360px) rotateY(-42deg); }
+
+/* ==========================================================================
+   3D primitives
+   ========================================================================== */
+
+/* Extruded (layered) shapes */
+.xl {
+  position: relative; width: min(330px, 68vw); aspect-ratio: 100 / 67;
+  transform-style: preserve-3d;
+  animation: xl-sway 10s ease-in-out infinite;
+}
+.xl--star { width: 84px; aspect-ratio: 1; animation: coin-spin 6s linear infinite; }
+.xl--small { width: min(150px, 40vw); }
+.xl__layer { position: absolute; inset: 0; }
+.xl__layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.xl__layer:not(.xl__layer--front) svg { stroke: var(--c); }
+.xl--solid .xl__layer:not(.xl__layer--front) svg { fill: var(--c); }
+.xl__glow {
+  position: absolute; inset: -30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(108, 140, 255, 0.3), rgba(108, 140, 255, 0.08) 55%, transparent 78%);
+  transform: translateZ(-90px);
+}
+.xl--star .xl__glow { display: none; }
+
+.float { transform-style: preserve-3d; animation: float 6s ease-in-out infinite; }
+
+/* Orbit rings */
+.orbit {
+  --s: 420px; --tx: 72deg; --ty: 0deg;
+  width: var(--s); height: var(--s); transform-style: preserve-3d;
+  transform: rotateY(var(--ty)) rotateX(var(--tx));
+}
+.orbit__ring {
+  width: 100%; height: 100%; border-radius: 50%; position: relative;
+  border: 1px solid rgba(167, 176, 192, 0.24);
+  transform-style: preserve-3d; animation: spin 22s linear infinite;
+}
+.orbit__ring i {
+  position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 16px 2px var(--accent);
+}
+.orbit--1 { --s: 440px; }
+.orbit--2 { --s: 560px; --tx: 64deg; --ty: 28deg; }
+.orbit--2 .orbit__ring { animation-duration: 34s; animation-direction: reverse; border-color: rgba(167, 176, 192, 0.14); }
+.orbit--2 .orbit__ring i { background: var(--teal); box-shadow: 0 0 16px 2px var(--teal); }
+.orbit--small { --s: 250px; }
+
+.deco { transform-style: preserve-3d; transform: translate3d(var(--x), var(--y), var(--z)); }
+.deco__spin { transform-style: preserve-3d; animation: cube-spin var(--t, 16s) linear infinite; }
+.deco__bob { transform-style: preserve-3d; animation: float 7s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+/* Cubes */
+.cube {
+  --c-front: linear-gradient(180deg, #2c3342, #1c222c);
+  --c-side: linear-gradient(180deg, #181d26, #11151c);
+  --c-top: linear-gradient(135deg, #46506a, #2d3548);
+  position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d;
+}
+.cube--accent {
+  --c-front: linear-gradient(180deg, #7f9bff, #4a62c9);
+  --c-side: linear-gradient(180deg, #3b4fa8, #27357d);
+  --c-top: linear-gradient(135deg, #b7c6ff, #7f9bff);
+}
+.cube--teal {
+  --c-front: linear-gradient(180deg, #5ee0d4, #2a9d92);
+  --c-side: linear-gradient(180deg, #1f7a71, #165a53);
+  --c-top: linear-gradient(135deg, #a7f3ec, #5ee0d4);
+}
+.cube--metal {
+  --c-front: linear-gradient(180deg, #e3e9f4, #98a3b8);
+  --c-side: linear-gradient(180deg, #7b869b, #566073);
+  --c-top: linear-gradient(135deg, #ffffff, #c3cbd9);
+}
+.cube--plate {
+  --c-front: linear-gradient(180deg, #1c222c, #141922);
+  --c-side: linear-gradient(180deg, #11151c, #0d1118);
+  --c-top: linear-gradient(135deg, #222a37, #181e28);
+}
+.cube__face {
+  position: absolute; display: grid; place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.09); backface-visibility: hidden;
+}
+.cube__face--front, .cube__face--back { inset: 0; }
+.cube__face--front { transform: translateZ(calc(var(--d) / 2)); background: var(--c-front); }
+.cube__face--back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: var(--c-side); }
+.cube__face--left, .cube__face--right { top: 0; width: var(--d); height: 100%; left: calc(50% - var(--d) / 2); background: var(--c-side); }
+.cube__face--right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.cube__face--left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.cube__face--top, .cube__face--bottom { left: 0; width: 100%; height: var(--d); top: calc(50% - var(--d) / 2); }
+.cube__face--top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: var(--c-top); }
+.cube__face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: var(--c-side); }
+.cube__label { font: 700 38px/1 var(--font-ui); color: rgba(11, 15, 20, 0.78); }
+.cube--accent .cube__label, .cube--teal .cube__label { color: rgba(255, 255, 255, 0.92); }
+
+/* ---------- Keyframes ---------- */
+@keyframes xl-sway {
+  0%, 100% { transform: rotateY(-30deg) rotateX(8deg); }
+  50% { transform: rotateY(30deg) rotateX(-4deg); }
+}
+@keyframes coin-spin { to { transform: rotateY(360deg); } }
+@keyframes cube-spin { from { transform: rotateX(0) rotateY(0); } to { transform: rotateX(360deg) rotateY(360deg); } }
+@keyframes float { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xl, .deco__bob, .deco__spin, .float, .orbit__ring { animation: none !important; }
+}

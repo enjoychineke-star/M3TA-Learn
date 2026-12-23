@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>M3taLearn</title>
+  <meta name="description" content="M3taLearn is an AI-powered study evaluation platform. Understand your strengths, fix your weaknesses and reach your academic goals.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <!-- Real deployments: have the server inject a per-session token here; app.js sends it as X-CSRF-Token. -->
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="m3-mark" viewBox="0 0 100 67">
+      <path d="M7 58V9l23 24L53 9v49M66 9h27L77 29h8l9 10v10l-8 9H66" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6"/>
+    </symbol>
+    <symbol id="i-google" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>
+    </symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+    </symbol>
+    <symbol id="i-microsoft" viewBox="0 0 24 24">
+      <path fill="#F25022" d="M1 1h10v10H1z"/>
+      <path fill="#7FBA00" d="M13 1h10v10H13z"/>
+      <path fill="#00A4EF" d="M1 13h10v10H1z"/>
+      <path fill="#FFB900" d="M13 13h10v10H13z"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m4 8 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M3 3l18 18M10.6 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.8M6.7 6.9A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.4 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 7.5v5.5M12 16.2v.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ONBOARDING ============ -->
+    <section id="view-onboarding" class="view view--onboarding" aria-label="Welcome to M3taLearn" hidden>
+      <header class="ob-top">
+        <a class="brand" href="#/onboarding" aria-label="M3TA DEVS home">
+          <svg class="brand__mark" aria-hidden="true"><use href="#m3-mark"/></svg>
+          <span class="brand__word">M3TA<small>DEVS</small></span>
+        </a>
+        <button type="button" class="btn btn--ghost btn--sm" id="ob-skip">Skip intro</button>
+      </header>
+
+      <div class="ob-body">
+        <div class="ob-stage" id="ob-stage" aria-hidden="true">
+          <div class="floor"></div>
+          <div class="ob-scenes" id="ob-scenes"></div>
+        </div>
+
+        <div class="ob-panel">
+          <div class="ob-slides" id="ob-slides" aria-live="polite">
+            <article class="ob-slide" data-title="Welcome">
+              <p class="ob-tagline">AI-powered <i></i> Personalized <i></i> Results-driven</p>
+              <h1 class="ob-title">Smarter Learning. <span>Brighter Future.</span></h1>
+              <p class="ob-copy">M3taLearn is an AI-powered study evaluation platform. It shows you where you're strong, helps you fix what's weak, and gets you to your academic goals faster.</p>
+            </article>
+            <article class="ob-slide" data-title="AI Tutor">
+              <h1 class="ob-title">A tutor that explains it your way</h1>
+              <p class="ob-copy">Stuck on the Chain Rule? Ask in plain words and get step-by-step answers. Ask again, even as simply as "explain it like I'm five", until it clicks.</p>
+            </article>
+            <article class="ob-slide" data-title="Smart analytics">
+              <h1 class="ob-title">See exactly where you stand</h1>
+              <p class="ob-copy">Every quiz feeds your analytics. M3taLearn tracks each subject, flags weak topics and predicts your GPA, so you know what to work on next.</p>
+            </article>
+            <article class="ob-slide" data-title="Study momentum">
+              <h1 class="ob-title">Build a streak. Climb the board.</h1>
+              <p class="ob-copy">Your study planner schedules each day for you. Earn XP, keep your streak alive and see how you rank against students in your class.</p>
+            </article>
+          </div>
+
+          <div class="ob-controls">
+            <div class="dots" id="ob-dots" role="group" aria-label="Choose an intro slide"></div>
+            <div class="ob-actions">
+              <button type="button" class="btn btn--secondary" id="ob-back">
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                <span class="btn__label">Back</span>
+              </button>
+              <button type="button" class="btn btn--primary" id="ob-next">
+                <span class="btn__label" id="ob-next-label">Next</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AUTH ============ -->
+    <section id="view-auth" class="view view--auth" aria-label="Sign in to M3taLearn" hidden>
+
+      <aside class="brand-panel">
+        <a class="brand" href="#/onboarding" aria-label="M3TA DEVS home">
+          <svg class="brand__mark" aria-hidden="true"><use href="#m3-mark"/></svg>
+          <span class="brand__word">M3TA<small>DEVS</small></span>
+        </a>
+        <div class="brand-scene" id="brand-scene" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <p class="brand-copy__title">Smarter Learning. <span>Brighter Future.</span></p>
+          <ul class="chips" aria-label="What's inside">
+            <li>AI Tutor</li>
+            <li>Smart analytics</li>
+            <li>Study planner</li>
+            <li>Leaderboards</li>
+          </ul>
+          <blockquote class="quote">Small steps every day lead to big results.</blockquote>
+        </div>
+      </aside>
+
+      <div class="auth-wrap">
+        <div class="mobile-hero" aria-hidden="true">
+          <div class="mobile-logo" id="mobile-logo"></div>
+        </div>
+
+        <div class="auth-card" id="auth-card">
+
+          <!-- ---- Login ---- -->
+          <section class="panel" id="panel-login" data-panel="login" aria-labelledby="login-title" hidden>
+            <header class="panel__head">
+              <h1 id="login-title" tabindex="-1">Welcome back</h1>
+              <p>Sign in to pick up your study plan where you left it.</p>
+            </header>
+
+            <div class="alert alert--error" id="login-alert" role="alert" hidden></div>
+
+            <div class="social" role="group" aria-label="Sign in with another account">
+              <button type="button" class="btn btn--secondary btn--social" data-provider="google">
+                <svg class="ico" aria-hidden="true"><use href="#i-google"/></svg>
+                <span class="btn__label">Google</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="btn btn--secondary btn--social" data-provider="apple">
+                <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg>
+                <span class="btn__label">Apple</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="btn btn--secondary btn--social" data-provider="microsoft">
+                <svg class="ico" aria-hidden="true"><use href="#i-microsoft"/></svg>
+                <span class="btn__label">Microsoft</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="btn btn--secondary btn--social" data-provider="github">
+                <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg>
+                <span class="btn__label">GitHub</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="divider" role="separator"><span>or use your email</span></div>
+
+            <form id="login-form" novalidate>
+              <div class="field">
+                <label for="login-email">Email</label>
+                <div class="field__control">
+                  <svg class="ico field__ico" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <input id="login-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@school.edu" aria-describedby="login-email-error" required>
+                </div>
+                <p class="field__error" id="login-email-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="login-password">Password</label>
+                <div class="field__control">
+                  <svg class="ico field__ico" aria-hidden="true"><use href="#i-lock"/></svg>
+                  <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password" aria-describedby="login-password-error login-caps" required>
+                  <button type="button" class="field__toggle" id="login-toggle" aria-label="Show password" aria-pressed="false" aria-controls="login-password">
+                    <svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+                <p class="field__hint" id="login-caps" hidden>Caps Lock is on.</p>
+                <p class="field__error" id="login-password-error" hidden></p>
+              </div>
+
+              <div class="row">
+                <label class="check">
+                  <input type="checkbox" id="login-remember" name="remember">
+                  <span class="check__box" aria-hidden="true"></span>
+                  <span>Remember me</span>
+                </label>
+                <a class="link" href="#/forgot">Forgot password?</a>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--block" id="login-submit">
+                <span class="btn__label">Sign in</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+
+            <p class="demo-hint" id="demo-hint" hidden></p>
+          </section>
+
+          <!-- ---- Forgot password ---- -->
+          <section class="panel" id="panel-forgot" data-panel="forgot" aria-labelledby="forgot-title" hidden>
+            <a class="back-link" href="#/login">
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to sign in
+            </a>
+
+            <div id="forgot-request">
+              <header class="panel__head">
+                <h1 id="forgot-title" tabindex="-1">Reset your password</h1>
+                <p>Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+              </header>
+              <div class="alert alert--error" id="forgot-alert" role="alert" hidden></div>
+              <form id="forgot-form" novalidate>
+                <div class="field">
+                  <label for="forgot-email">Email</label>
+                  <div class="field__control">
+                    <svg class="ico field__ico" aria-hidden="true"><use href="#i-mail"/></svg>
+                    <input id="forgot-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@school.edu" aria-describedby="forgot-email-error" required>
+                  </div>
+                  <p class="field__error" id="forgot-email-error" hidden></p>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block" id="forgot-submit">
+                  <span class="btn__label">Send reset link</span><span class="btn__spinner" aria-hidden="true"></span>
+                </button>
+              </form>
+            </div>
+
+            <div id="forgot-done" hidden>
+              <div class="status-ico status-ico--mail" aria-hidden="true">
+                <svg class="ico"><use href="#i-mail"/></svg>
+              </div>
+              <header class="panel__head">
+                <h2 id="forgot-done-title" tabindex="-1">Check your inbox</h2>
+                <p>If an account exists for <strong id="forgot-sent-to"></strong>, a reset link is on its way. It expires in 30 minutes.</p>
+              </header>
+              <button type="button" class="btn btn--secondary btn--block" id="forgot-resend">
+                <span class="btn__label" id="forgot-resend-label">Send it again</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <a class="btn btn--ghost btn--block" href="#/login">Back to sign in</a>
+            </div>
+          </section>
+
+          <!-- ---- Two-factor ---- -->
+          <section class="panel" id="panel-2fa" data-panel="2fa" aria-labelledby="tfa-title" hidden>
+            <a class="back-link" href="#/login" id="tfa-back">
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg> Use a different account
+            </a>
+            <div class="status-ico" aria-hidden="true">
+              <svg class="ico"><use href="#i-shield"/></svg>
+            </div>
+            <header class="panel__head">
+              <h1 id="tfa-title" tabindex="-1">Two-factor authentication</h1>
+              <p id="tfa-sub">Enter the 6-digit code from your authenticator app to finish signing in as <strong id="tfa-email"></strong>.</p>
+            </header>
+
+            <div class="alert alert--error" id="tfa-alert" role="alert" hidden></div>
+
+            <form id="tfa-form" novalidate>
+              <div id="tfa-totp">
+                <div class="otp" role="group" aria-label="6-digit verification code">
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="Digit 1">
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 2">
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 3">
+                  <span class="otp__sep" aria-hidden="true"></span>
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 4">
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 5">
+                  <input class="otp__digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 6">
+                </div>
+              </div>
+
+              <div id="tfa-backup" hidden>
+                <div class="field">
+                  <label for="tfa-backup-input">Backup code</label>
+                  <div class="field__control">
+                    <svg class="ico field__ico" aria-hidden="true"><use href="#i-lock"/></svg>
+                    <input id="tfa-backup-input" class="mono" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX">
+                  </div>
+                  <p class="field__hint">Each backup code works once. You got them when you turned on two-factor.</p>
+                </div>
+              </div>
+
+              <label class="check check--block">
+                <input type="checkbox" id="tfa-trust">
+                <span class="check__box" aria-hidden="true"></span>
+                <span>Trust this device for 30 days</span>
+              </label>
+
+              <button type="submit" class="btn btn--primary btn--block" id="tfa-submit">
+                <span class="btn__label">Verify and sign in</span><span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="btn btn--ghost btn--block" id="tfa-switch">Use a backup code instead</button>
+            </form>
+          </section>
+
+          <!-- ---- Success ---- -->
+          <section class="panel panel--center" id="panel-success" data-panel="success" aria-labelledby="success-title" hidden>
+            <svg class="tick" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+              <circle class="tick__ring" cx="40" cy="40" r="35" fill="none" stroke-width="3"/>
+              <path class="tick__check" d="M24 41l11 11 21-23" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <header class="panel__head">
+              <h1 id="success-title" tabindex="-1">You're signed in</h1>
+              <p>Welcome back, <strong id="success-name"></strong>. Opening your dashboard.</p>
+            </header>
+            <button type="button" class="btn btn--primary btn--block" id="success-continue">
+              <span class="btn__label">Go to dashboard</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+          </section>
+
+          <footer class="auth-foot" id="auth-foot">
+            <button type="button" class="link link--btn" id="replay-intro">Replay intro</button>
+            <span>Protected by encrypted sign-in</span>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">M3taLearn needs JavaScript to sign you in. Turn it on in your browser settings and reload.</p>
+  </noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

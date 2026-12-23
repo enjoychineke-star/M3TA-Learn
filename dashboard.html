@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · M3taLearn</title>
+  <meta name="description" content="Your M3taLearn dashboard: today's focus, streak, study time, predicted GPA and where you're strongest and weakest.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, menu, alerts) come from shell.js. -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2-1.6 4.8-3.2 6.9C7.5 11.6 7 13 7 14.5A5 5 0 0 0 12 20a5 5 0 0 0 5-5.2c0-2.1-1-3.4-2.1-4.4-.2 1.6-.9 2.5-2 3C13.6 10.200 12.200 7 12 3Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 9.5 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 12v4.2c0 1 2.5 2.3 5.5 2.3s5.5-1.3 5.5-2.3V12M21.500 9.500V15"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 5-5 4 4 7-7M15 8h5v5"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 5 5 4-4 7 7M15 16h5v-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.300 1.3 6.200L12 16.800 6.400 20l1.300-6.200L3 9.500l6.300-.7L12 3Z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" tabindex="-1">
+
+        <!-- Loading -->
+        <div class="loading" id="loading" aria-live="polite" aria-busy="true">
+          <div class="skeleton skeleton--title"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+          <span class="sr-only">Loading your dashboard</span>
+        </div>
+
+        <!-- Error -->
+        <section class="card state-card" id="error" hidden aria-labelledby="error-title">
+          <svg class="ico state-card__ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <h1 id="error-title" tabindex="-1">We couldn't load your dashboard</h1>
+          <p id="error-text">Check your connection and try again.</p>
+          <button type="button" class="btn btn--primary" id="retry">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>
+            <span>Try again</span>
+          </button>
+        </section>
+
+        <!-- Dashboard -->
+        <div class="dash" id="dash" hidden>
+
+          <section class="hello" aria-labelledby="hello-title">
+            <div>
+              <h1 id="hello-title" tabindex="-1">Good morning, Collins</h1>
+              <p class="hello__sub" id="hello-sub"></p>
+            </div>
+            <div class="hello__scene" id="hello-scene" aria-hidden="true"></div>
+          </section>
+
+          <!-- Diagnostic Assessment Calibration Banner -->
+          <section class="card asm-banner" id="asm-banner" hidden style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; background:linear-gradient(135deg, rgba(2,132,199,0.12), rgba(14,165,233,0.04)); border:1px solid rgba(2,132,199,0.25);">
+            <div class="asm-banner__content" style="max-width:650px;">
+              <span class="badge badge--accent" id="asm-badge" style="display:inline-block; margin-bottom:0.4rem; padding:0.2rem 0.6rem; border-radius:4px; font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; background:rgba(2,132,199,0.25); color:#38BDF8;">Diagnostic Profile</span>
+              <h2 id="asm-banner-title" style="font-size:1.15rem; font-weight:600; margin:0 0 0.3rem; color:#F9FAFB;">Personalize Your M3taLearn Journey</h2>
+              <p id="asm-banner-desc" style="font-size:0.9rem; color:#9CA3AF; margin:0; line-height:1.5;">
+                Complete your diagnostic evaluation form to seed Today's Focus with your weak topics and calibrate your study schedule.
+              </p>
+            </div>
+            <a href="assessment.html" class="btn btn--primary" id="asm-banner-btn" style="white-space:nowrap; text-decoration:none;">
+              <span id="asm-banner-btn-text">Start Assessment &rarr;</span>
+            </a>
+          </section>
+
+          <div class="grid">
+
+            <!-- Today's focus -->
+            <section class="card focus" aria-labelledby="focus-title">
+              <header class="card__head">
+                <div>
+                  <h2 id="focus-title">Today's focus</h2>
+                  <p class="card__sub" id="focus-sub"></p>
+                </div>
+                <span class="pill" id="focus-count" aria-live="polite"></span>
+              </header>
+              <ul class="focus__list" id="focus-list"></ul>
+              <a class="focus__plan" id="open-plan" href="planner.html">
+                <svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <span>Open your study plan</span>
+              </a>
+              <div class="focus__progress" aria-hidden="true"><span id="focus-bar"></span></div>
+            </section>
+
+            <!-- Stat tiles -->
+            <section class="stats" aria-label="Your numbers today">
+              <article class="tile tilt" id="tile-streak">
+                <header class="tile__head"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><h2>Current streak</h2></header>
+                <p class="tile__value"><span data-count="streak">0</span><small>days</small></p>
+                <p class="tile__delta" id="streak-delta"></p>
+              </article>
+              <article class="tile tilt" id="tile-time">
+                <header class="tile__head"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><h2>Today's study time</h2></header>
+                <p class="tile__value"><span data-count="time">0h 00m</span></p>
+                <p class="tile__delta" id="time-delta"></p>
+              </article>
+              <article class="tile tilt" id="tile-gpa">
+                <header class="tile__head"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg><h2>Predicted GPA</h2></header>
+                <p class="tile__value"><span data-count="gpa">0.00</span><small id="gpa-scale"></small></p>
+                <p class="tile__delta" id="gpa-delta"></p>
+                <p class="tile__auto"><a href="analytics.html">See your forecast</a></p>
+              </article>
+              <article class="tile tilt tile--ring" id="tile-confidence">
+                <div class="tile__body">
+                  <header class="tile__head"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><h2>Confidence</h2></header>
+                  <p class="tile__value"><span data-count="confidence">0</span><small>%</small></p>
+                  <p class="tile__delta" id="confidence-delta"></p>
+                  <p class="tile__auto">Updated automatically after every <a href="quiz.html">quiz</a></p>
+                </div>
+                <svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                  <circle class="ring__track" cx="32" cy="32" r="26"/>
+                  <circle class="ring__value" id="confidence-ring" cx="32" cy="32" r="26"/>
+                </svg>
+              </article>
+            </section>
+
+            <!-- Subject performance -->
+            <section class="card subjects" aria-labelledby="subjects-title">
+              <header class="card__head">
+                <div>
+                  <h2 id="subjects-title">Subject performance</h2>
+                  <p class="card__sub">Average quiz score by subject</p>
+                </div>
+              </header>
+              <ul class="bars" id="subject-bars"></ul>
+            </section>
+
+            <!-- Weekly study time -->
+            <section class="card weekly" aria-labelledby="weekly-title">
+              <header class="card__head">
+                <div>
+                  <h2 id="weekly-title">Study time, last 7 days</h2>
+                  <p class="card__sub" id="weekly-sub"></p>
+                </div>
+                <div class="seg" role="group" aria-label="Chart view">
+                  <button type="button" aria-pressed="true" data-view="chart">Chart</button>
+                  <button type="button" aria-pressed="false" data-view="table">Table</button>
+                </div>
+              </header>
+              <div class="chart3d-wrap" id="chart-wrap">
+                <div class="chart3d-stage"><div class="chart3d" id="chart3d" role="group" aria-label="Minutes studied per day"></div></div>
+              </div>
+              <div class="table-wrap" id="table-wrap" hidden>
+                <table class="data-table">
+                  <caption class="sr-only">Study time per day for the last 7 days</caption>
+                  <thead><tr><th scope="col">Day</th><th scope="col">Study time</th></tr></thead>
+                  <tbody id="weekly-rows"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Weakest -->
+            <section class="card extreme extreme--weak" aria-labelledby="weak-title">
+              <header class="extreme__tag"><svg class="ico" aria-hidden="true"><use href="#i-trend-down"/></svg><span>Needs attention</span></header>
+              <h2 id="weak-title">Weakest subject</h2>
+              <p class="extreme__name" id="weak-name"></p>
+              <div class="meter" aria-hidden="true"><span id="weak-meter"></span></div>
+              <p class="extreme__meta" id="weak-meta"></p>
+              <a class="extreme__cta" id="weak-cta" href="tutor.html">
+                <svg class="ico" aria-hidden="true"><use href="#i-tutor"/></svg>
+                <span id="weak-cta-label">Strengthen it with the AI Tutor</span>
+              </a>
+            </section>
+
+            <!-- Strongest -->
+            <section class="card extreme extreme--strong" aria-labelledby="strong-title">
+              <header class="extreme__tag"><svg class="ico" aria-hidden="true"><use href="#i-trend-up"/></svg><span>Going strong</span></header>
+              <h2 id="strong-title">Strongest subject</h2>
+              <p class="extreme__name" id="strong-name"></p>
+              <div class="meter" aria-hidden="true"><span id="strong-meter"></span></div>
+              <p class="extreme__meta" id="strong-meta"></p>
+            </section>
+
+            <!-- Quote -->
+            <figure class="card quote-card">
+              <blockquote>Small steps every day lead to big results.</blockquote>
+              <svg class="quote-card__mark" viewBox="0 0 100 67" aria-hidden="true"><use href="#m3-mark"/></svg>
+            </figure>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to load your dashboard. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <!-- Demo-only: quizzes change the confidence shown here. Delete with useMock:false. -->
+  <script src="evaluation-mock.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</body>
+</html>

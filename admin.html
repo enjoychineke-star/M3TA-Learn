@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin dashboard · M3taLearn</title>
+  <meta name="description" content="Manage schools, teachers, students, subscriptions, revenue, reports and announcements across M3taLearn.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, alert, plus, check, refresh) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M10 9v6m4-6v6"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="m9.500 9.500 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M18.500 9.500a4 4 0 0 1 0 5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="admin" tabindex="-1" aria-labelledby="admin-title">
+
+        <div class="admin__head">
+          <div class="admin__title">
+            <h1 id="admin-title" tabindex="-1">Admin dashboard</h1>
+            <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Whole platform</span>
+          </div>
+          <p class="admin__sub">Schools, people, billing and announcements in one place. Every change you make is logged.</p>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="loading" id="loading" aria-hidden="true">
+          <div class="skeleton skeleton--bar"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <div class="notice" id="error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="error-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="retry">Try again</button>
+        </div>
+
+        <!-- Shown to anyone who is not an admin. The server refuses their requests too. -->
+        <section class="acard blocked" id="blocked" hidden aria-labelledby="blocked-title">
+          <svg class="ico blocked__icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <h2 id="blocked-title">This area is for administrators</h2>
+          <p>Your account does not have admin access.</p>
+          <a class="btn btn--secondary" id="blocked-home" href="dashboard.html"><span class="btn__label">Go to my dashboard</span></a>
+        </section>
+
+        <div class="content" id="content" hidden>
+
+          <!-- Numbers that matter at a glance -->
+          <section class="kpis" id="kpis" aria-label="Platform summary">
+            <article class="kpi" id="kpi-schools"><h2>Schools</h2><p class="kpi__value" id="kpi-schools-value">—</p><p class="kpi__note" id="kpi-schools-note"></p></article>
+            <article class="kpi" id="kpi-teachers"><h2>Teachers</h2><p class="kpi__value" id="kpi-teachers-value">—</p><p class="kpi__note" id="kpi-teachers-note"></p></article>
+            <article class="kpi" id="kpi-students"><h2>Students</h2><p class="kpi__value" id="kpi-students-value">—</p><p class="kpi__note" id="kpi-students-note"></p></article>
+            <article class="kpi" id="kpi-mrr"><h2>Monthly revenue</h2><p class="kpi__value" id="kpi-mrr-value">—</p><p class="kpi__note" id="kpi-mrr-note"></p></article>
+          </section>
+
+          <!-- The seven areas -->
+          <div class="tabs" id="tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" role="tab" class="tab" id="tab-schools" aria-controls="panel-schools" aria-selected="true" data-tab="schools">Schools</button>
+            <button type="button" role="tab" class="tab" id="tab-teachers" aria-controls="panel-teachers" aria-selected="false" tabindex="-1" data-tab="teachers">Teachers</button>
+            <button type="button" role="tab" class="tab" id="tab-students" aria-controls="panel-students" aria-selected="false" tabindex="-1" data-tab="students">Students</button>
+            <button type="button" role="tab" class="tab" id="tab-subscriptions" aria-controls="panel-subscriptions" aria-selected="false" tabindex="-1" data-tab="subscriptions">Subscriptions</button>
+            <button type="button" role="tab" class="tab" id="tab-revenue" aria-controls="panel-revenue" aria-selected="false" tabindex="-1" data-tab="revenue">Revenue</button>
+            <button type="button" role="tab" class="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1" data-tab="reports">Reports</button>
+            <button type="button" role="tab" class="tab" id="tab-announcements" aria-controls="panel-announcements" aria-selected="false" tabindex="-1" data-tab="announcements">Announcements</button>
+          </div>
+
+          <!-- The four list tabs are filled in by admin.js -->
+          <section class="panel" id="panel-schools" role="tabpanel" aria-labelledby="tab-schools" tabindex="0"></section>
+          <section class="panel" id="panel-teachers" role="tabpanel" aria-labelledby="tab-teachers" tabindex="0" hidden></section>
+          <section class="panel" id="panel-students" role="tabpanel" aria-labelledby="tab-students" tabindex="0" hidden></section>
+          <section class="panel" id="panel-subscriptions" role="tabpanel" aria-labelledby="tab-subscriptions" tabindex="0" hidden></section>
+
+          <!-- Revenue -->
+          <section class="panel" id="panel-revenue" role="tabpanel" aria-labelledby="tab-revenue" tabindex="0" hidden>
+            <div class="notice notice--inline" id="revenue-error" role="alert" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+              <p id="revenue-error-text">Could not load revenue.</p>
+              <button type="button" class="btn btn--secondary btn--sm" id="revenue-retry">Try again</button>
+            </div>
+            <div id="revenue-body" hidden>
+              <div class="stats" id="revenue-stats"></div>
+              <div class="split">
+                <section class="acard" aria-labelledby="months-title">
+                  <header class="acard__head"><div><h2 id="months-title">Revenue by month</h2><p class="acard__sub">Last 12 months, in whole currency units. Only paid, active subscriptions count.</p></div></header>
+                  <ol class="bars" id="bars" aria-label="Revenue by month"></ol>
+                  <details class="asdata">
+                    <summary>View as a table</summary>
+                    <div class="table-wrap" role="region" aria-label="Revenue by month table" tabindex="0">
+                      <table class="grid"><caption class="sr-only">Revenue by month</caption><thead><tr><th scope="col">Month</th><th scope="col" class="num">Revenue</th></tr></thead><tbody id="months-table"></tbody></table>
+                    </div>
+                  </details>
+                </section>
+                <section class="acard" aria-labelledby="plans-title">
+                  <header class="acard__head"><div><h2 id="plans-title">By plan</h2><p class="acard__sub">Where this month's revenue comes from</p></div></header>
+                  <ul class="plans" id="plans"></ul>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reports -->
+          <section class="panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" tabindex="0" hidden>
+            <form class="acard report" id="report-form" novalidate aria-labelledby="report-title">
+              <header class="acard__head"><div><h2 id="report-title">Build a report</h2><p class="acard__sub">Choose what to include, preview it, then download it as a CSV file you can open in Excel or Sheets.</p></div></header>
+              <div class="report__grid">
+                <div class="field">
+                  <label for="report-type">Report</label>
+                  <select id="report-type" name="type">
+                    <option value="schools">Schools</option>
+                    <option value="teachers">Teachers</option>
+                    <option value="students">Students</option>
+                    <option value="subscriptions">Subscriptions</option>
+                    <option value="revenue">Revenue</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="report-range">Joined or started in</label>
+                  <select id="report-range" name="range">
+                    <option value="30d">The last 30 days</option>
+                    <option value="90d">The last 90 days</option>
+                    <option value="12m">The last 12 months</option>
+                    <option value="all" selected>All time</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn--primary report__go" id="report-build"><span class="btn__label" id="report-build-label">Build report</span></button>
+              </div>
+              <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Reports can contain personal information. Building one is recorded in the activity log. Keep downloaded files private.</span></p>
+            </form>
+
+            <div class="notice notice--inline" id="report-error" role="alert" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+              <p id="report-error-text">Could not build the report.</p>
+            </div>
+
+            <section class="acard" id="report-result" aria-labelledby="report-result-title" hidden>
+              <header class="acard__head">
+                <div><h3 id="report-result-title">Report</h3><p class="acard__sub" id="report-meta"></p></div>
+                <button type="button" class="btn btn--secondary btn--sm" id="report-download"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span class="btn__label">Download CSV</span></button>
+              </header>
+              <div class="table-wrap" role="region" aria-label="Report preview" tabindex="0">
+                <table class="grid" id="report-table"><caption class="sr-only" id="report-caption">Report preview</caption><thead></thead><tbody></tbody></table>
+              </div>
+              <p class="report__more" id="report-more"></p>
+            </section>
+          </section>
+
+          <!-- Announcements -->
+          <section class="panel" id="panel-announcements" role="tabpanel" aria-labelledby="tab-announcements" tabindex="0" hidden>
+            <form class="acard compose" id="ann-form" novalidate aria-labelledby="ann-title-h">
+              <header class="acard__head"><div><h2 id="ann-title-h">New announcement</h2><p class="acard__sub">Pick who should see it. Live announcements appear as a banner at the top of their pages until they dismiss it.</p></div></header>
+              <div class="compose__grid">
+                <div class="field field--wide">
+                  <label for="ann-title">Title</label>
+                  <input id="ann-title" name="title" type="text" maxlength="80" autocomplete="off" required aria-describedby="ann-title-error" placeholder="Mock exam week starts Monday">
+                  <p class="field__error" id="ann-title-error" role="alert"></p>
+                </div>
+                <div class="field field--wide">
+                  <label for="ann-body">Message</label>
+                  <textarea id="ann-body" name="body" rows="4" maxlength="600" required aria-describedby="ann-body-hint ann-body-error" placeholder="What do people need to know, and what should they do?"></textarea>
+                  <p class="field__hint" id="ann-body-hint"><span id="ann-count">0</span> / 600</p>
+                  <p class="field__error" id="ann-body-error" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label for="ann-audience">Send to</label>
+                  <select id="ann-audience" name="audience">
+                    <option value="everyone">Everyone</option>
+                    <option value="teachers">All teachers</option>
+                    <option value="students">All students</option>
+                    <option value="school">One school</option>
+                  </select>
+                </div>
+                <div class="field" id="ann-school-wrap" hidden>
+                  <label for="ann-school">School</label>
+                  <select id="ann-school" name="school" aria-describedby="ann-school-error"><option value="">Choose a school</option></select>
+                  <p class="field__error" id="ann-school-error" role="alert"></p>
+                </div>
+                <fieldset class="field level">
+                  <legend>Importance</legend>
+                  <label class="radio"><input type="radio" name="level" value="info" checked><span>Information</span></label>
+                  <label class="radio"><input type="radio" name="level" value="important"><span>Important</span></label>
+                </fieldset>
+              </div>
+              <div class="compose__actions">
+                <button type="submit" class="btn btn--primary" id="ann-submit"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg><span class="btn__label" id="ann-submit-label">Publish announcement</span></button>
+              </div>
+            </form>
+
+            <div class="notice notice--inline" id="ann-error" role="alert" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+              <p id="ann-error-text">Could not load announcements.</p>
+              <button type="button" class="btn btn--secondary btn--sm" id="ann-retry">Try again</button>
+            </div>
+            <section class="acard" aria-labelledby="ann-history-title">
+              <header class="acard__head"><div><h2 id="ann-history-title">Announcements</h2><p class="acard__sub" id="ann-sub"></p></div></header>
+              <ul class="anns" id="ann-list"></ul>
+              <p class="empty" id="ann-empty" hidden>You have not published any announcements yet.</p>
+            </section>
+          </section>
+
+          <!-- What admins did recently -->
+          <section class="acard activity" aria-labelledby="activity-title">
+            <header class="acard__head"><div><h2 id="activity-title">Recent admin activity</h2><p class="acard__sub">Changes, exports and announcements, newest first</p></div></header>
+            <ol class="log" id="activity"></ol>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to run the admin dashboard. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <!-- Demo-only platform data. Delete this line when config.js has useMock:false. -->
+  <script src="admin-mock.js" defer></script>
+  <script src="admin-api.js" defer></script>
+  <script src="csv.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

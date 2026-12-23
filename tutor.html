@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI Tutor · M3taLearn</title>
+  <meta name="description" content="Ask the M3taLearn AI Tutor to explain any topic. If it doesn't click, say so and it explains it a different way.">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="math.css">
+  <link rel="stylesheet" href="tutor.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body class="is-booting">
+
+  <!-- Page-specific icons. Shared icons (nav, send, stop, alerts) come from shell.js. -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .7 1.8L21.500 18.500l-1.800.7L19 21l-.7-1.800L16.500 18.500l1.800-.7L19 16Z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.800 6.400 20l1.300-6.200L3 9.500l6.300-.7L12 3Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.500" cy="6" r="1"/><circle cx="4.500" cy="12" r="1"/><circle cx="4.500" cy="18" r="1"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H6.500l6 7-6 7H18"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="shell">
+
+    <!-- Sidebar, drawer scrim and topbar are built by shell.js -->
+    <aside class="side" id="side" aria-label="Main"></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main id="main" class="tutor" tabindex="-1" aria-labelledby="tutor-title">
+
+        <div class="tutor__head">
+          <div>
+            <div class="tutor__title">
+              <h1 id="tutor-title" tabindex="-1">AI Tutor</h1>
+              <span class="powered"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Powered by AI</span>
+            </div>
+            <p class="tutor__sub">Ask for any explanation. If it doesn't click, just say so and I'll try a different way.</p>
+          </div>
+          <div class="tutor__tools">
+            <button type="button" class="btn btn--secondary btn--sm" id="new-chat">
+              <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+              <span>New chat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Couldn't load the student -->
+        <div class="notice" id="notice" role="alert" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p id="notice-text">Something went wrong.</p>
+          <button type="button" class="btn btn--secondary btn--sm" id="notice-retry">Try again</button>
+        </div>
+
+        <!-- Conversation -->
+        <div class="thread-wrap">
+          <div class="thread" id="thread" tabindex="-1">
+
+            <section class="empty" id="empty" aria-labelledby="empty-title" hidden>
+              <div class="empty__scene" id="empty-scene" aria-hidden="true"></div>
+              <h2 id="empty-title">What are we learning today?</h2>
+              <p>Try one of these, or type your own question.</p>
+              <ul class="starters" id="starters"></ul>
+            </section>
+
+            <ol class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation with your AI tutor"></ol>
+          </div>
+          <button type="button" class="jump" id="jump" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-arrow-down"/></svg>
+            <span>Latest</span>
+          </button>
+        </div>
+
+        <!-- Composer -->
+        <form class="composer" id="composer" autocomplete="off" novalidate>
+          <label class="sr-only" for="composer-input">Message your AI tutor</label>
+          <textarea id="composer-input" name="message" rows="1" maxlength="2000" placeholder="Ask a question, or say 'I don't understand'…" enterkeyhint="send"></textarea>
+          <button type="submit" class="send" id="send" aria-label="Send message" disabled>
+            <svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>
+          </button>
+          <button type="button" class="send send--stop" id="stop" aria-label="Stop answering" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg>
+          </button>
+        </form>
+
+        <p class="tutor__foot" id="foot">Enter to send · Shift+Enter for a new line · Esc to stop. AI can make mistakes, so check important answers.</p>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">M3taLearn needs JavaScript to run the AI Tutor. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="config.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="mobile.js" defer></script>
+  <script src="math.js" defer></script>
+  <!-- Demo-only brain. Delete this line when config.js has useMock:false. -->
+  <script src="tutor-mock.js" defer></script>
+  <script src="tutor.js" defer></script>
+</body>
+</html>
